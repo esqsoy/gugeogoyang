@@ -1,0 +1,1276 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>국어고양 · 먼저 보는 100장</title>
+<meta name="theme-color" content="#230e34">
+<meta name="description" content="예문으로 확인하고 모르는 말만 익히는 국어고양. 독서 어휘와 우리말을 짧은 연습으로 만나 봐.">
+<style>
+:root{
+ --ink:#fff;--muted:#c6bcdd;--panel:#1d0c2e;--panel2:#26103a;--line:#6f3c95;
+ --pink:#ff8ac6;--gold:#ffd34d;--mint:#7cffb2;--soft:#a5dfef;--bad:#ff8a94
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+ margin:0;min-height:100dvh;font:16px/1.6 "Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+ color:var(--ink);word-break:keep-all;overflow-wrap:anywhere;
+ background:
+ radial-gradient(circle at 16% 14%,rgba(255,79,163,.30),transparent 30%),
+ radial-gradient(circle at 84% 10%,rgba(92,230,255,.16),transparent 26%),
+ radial-gradient(circle at 78% 84%,rgba(124,255,178,.10),transparent 26%),
+ linear-gradient(180deg,#160826,#2a0c40 60%,#3a1054);
+ background-attachment:fixed
+}
+body::before{
+ content:"";position:fixed;inset:0;pointer-events:none;opacity:.45;
+ background:radial-gradient(2px 2px at 20% 30%,#fff,transparent),
+ radial-gradient(2px 2px at 70% 80%,#fff,transparent),
+ radial-gradient(1px 1px at 40% 60%,var(--gold),transparent),
+ radial-gradient(1px 1px at 85% 22%,#5ce6ff,transparent),
+ radial-gradient(2px 2px at 12% 82%,var(--pink),transparent),
+ radial-gradient(1px 1px at 52% 12%,#fff,transparent),
+ radial-gradient(2px 2px at 34% 88%,#ff4fa3,transparent)
+}
+main{position:relative;width:min(100%,560px);margin:auto;padding:max(16px,env(safe-area-inset-top)) 6px max(8px,env(safe-area-inset-bottom));display:grid;gap:8px}
+.panel{border:2px solid var(--line);border-radius:14px;background:linear-gradient(135deg,rgba(255,255,255,.05),transparent 42%),var(--panel)}
+article{padding:12px 10px 14px;min-width:0}
+main[data-phase=ask] article{min-height:clamp(348px,82vw,360px)}
+.trow,.line,nav,form{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.trow{min-height:56px}
+#quizCat{flex:none;width:48px;height:auto;image-rendering:pixelated;margin:0 2px}
+#catSpeech{flex:1;position:relative;padding:7px 9px;border:1px solid currentColor;border-radius:10px;background:var(--panel2);
+ color:var(--pink);font-size:clamp(.85rem,3.5vw,.98rem);font-weight:800;line-height:1.45;text-align:center}
+#catSpeech::after{content:"";position:absolute;right:-5px;top:calc(50% - 4px);width:8px;height:8px;background:var(--panel2);
+ border-top:1px solid currentColor;border-right:1px solid currentColor;transform:rotate(45deg)}
+main[data-phase=done] article{border-color:var(--mint)}
+main[data-phase=done] #catSpeech,main[data-phase=recall] #catSpeech{color:var(--mint)}
+main[data-phase=retry] article{border-color:var(--bad)}
+h1,p,dl,dd{margin:0}
+#sentence{font-size:clamp(1.42rem,6.4vw,1.8rem);font-weight:600;line-height:1.6;text-align:center;margin:16px 2px 12px;text-wrap:balance}
+mark{color:var(--gold);background:none;white-space:nowrap;font-weight:900}
+.prompt{position:relative}
+.prompt form{position:absolute;top:50%;left:50%;width:1px;height:1px;margin:0;pointer-events:none}
+#answer{position:absolute;width:1px;height:1px;min-height:0;padding:0;border:0;opacity:0;font-size:16px}
+.prompt:has(form:not([hidden])) #sentence{cursor:text}
+.slot{display:inline-block;position:relative;width:1.14em;text-align:center;vertical-align:baseline}
+.slot:empty::before{content:"\200b"}
+.slot::after{content:"";position:absolute;inset:auto .08em .03em;height:3px;border-radius:2px;background:currentColor}
+.slot.current::after{background:white}
+.slot.ghost{color:#a587be}
+.slot.ok{color:var(--mint)}
+.slot.wrong{color:var(--bad)}
+.slot[role=button]{cursor:pointer}
+mark.revealed .slot::after{visibility:hidden}
+main[data-phase=reveal] .prompt #sentence{cursor:pointer}
+#explain{display:grid;gap:5px}
+#definition{text-align:center;font-size:clamp(1.3rem,5.4vw,1.65rem);line-height:1.35;font-weight:900;text-wrap:balance}
+#origin{color:var(--gold);font-size:.86em;margin-right:9px}
+#usage,#near,#status,#summary{text-align:center;font-size:1.05rem;color:var(--muted);text-wrap:balance}
+#usage{color:var(--soft);font-weight:700}
+#near:empty,#feedback:empty,#keys:empty,#result:empty,#status:empty,#links:empty{display:none}
+#links{display:grid;grid-template-columns:max-content 1fr;gap:4px 12px;font-size:1.01rem;line-height:1.5;
+ background:rgba(124,255,178,.09);border:1px solid var(--mint);border-radius:12px;padding:9px 12px;margin-top:5px}
+#links dt{font-weight:800;color:var(--mint)}
+#status{color:white;font-size:1.16rem;font-weight:700}
+#summary{margin-top:10px}
+#feedback{text-align:center;color:var(--bad);margin-top:6px}
+footer{display:grid;gap:8px;padding:9px 12px 12px;min-width:0}
+.line{font-size:.83rem;font-weight:800;color:var(--muted);flex-wrap:wrap;gap:4px 8px}
+strong{color:#fff;font-weight:900;margin-right:7px}
+#count{color:var(--soft);font-variant-numeric:tabular-nums;margin-left:auto}
+#result{font-size:.83rem;font-weight:700;color:var(--muted);margin:auto}
+#rail{height:7px;border-radius:99px;background:#2a1340;overflow:hidden;border:1px solid rgba(184,168,255,.25)}
+#fill{height:100%;border-radius:99px;background:#9b59cd;transition:width .25s}
+nav,form{align-items:stretch;gap:8px;margin:3px 0}
+button,input{border:2px solid var(--line);border-radius:11px;background:var(--panel2);color:inherit;font:inherit;font-weight:800;padding:7px 8px;min-height:50px;min-width:0;flex:1}
+button{cursor:pointer;touch-action:manipulation}
+button.primary{border-color:#f5b301;background:linear-gradient(180deg,#ffe06b,#e0a92a 60%,#7d4f06);color:#1a0820;font-weight:900;box-shadow:0 4px 0 #4a2d06}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.4;cursor:default}
+#undo{font-size:.84rem;min-height:36px;flex:none;padding:4px 12px;color:var(--muted)}
+#keys{font-size:.83rem;color:var(--muted);margin:auto}
+.tools{display:flex;align-items:center;gap:6px}
+.tools:has(#result:empty):has(#keys:empty){display:none}
+:focus-visible{outline:2px solid var(--soft);outline-offset:3px}
+[hidden]{display:none!important}
+@media(pointer:coarse){#keys{display:none}.tools:has(#result:empty){display:none}}
+@media(max-width:360px){.line{font-size:.76rem}button{font-size:.95rem}footer{padding-inline:9px}}
+@media(max-height:530px){main{padding-block:6px}main[data-phase=ask] article{min-height:0}article{padding-block:6px}.trow{min-height:44px}#quizCat{width:38px}#sentence{font-size:1.25rem;margin:6px 0}}
+body{background-color:#1d0c2e}
+#library{position:relative;margin:auto;width:min(100%,600px);padding:18px 12px 42px}
+#library header,.actions,#controls,.bookline{display:flex;align-items:center;gap:8px}
+#library header{padding:4px 3px 14px;gap:14px}
+#homeCat{image-rendering:pixelated;width:56px}
+#atlasOpen{flex:none;margin-left:auto;min-height:38px;font-size:.88rem;color:var(--soft)}
+#illustration{display:flex;justify-content:center}
+.chart{width:min(100%,320px);background:#fffbf2;border-radius:12px;margin:5px auto;overflow:hidden}
+.chart svg{display:block;width:100%}
+#usage:empty{display:none}
+.entry .case{font-size:1rem;color:var(--soft);line-height:1.45}
+.plate{display:block;position:relative;background:#fffaf0;overflow:hidden;border-radius:12px;isolation:isolate;max-width:100%;margin:auto}
+.plate img{display:block;width:100%;height:100%;object-fit:fill}
+button.enlarge{display:block;flex:none;max-width:100%;background:none;border:0;padding:0;cursor:zoom-in}
+.enlarge .plate{height:clamp(100px,21dvh,166px);width:auto;aspect-ratio:1}
+.enlarge .wide{width:min(100%,340px);height:auto;aspect-ratio:2}
+.enlarge:has(.wide){width:100%}
+.plate .pen{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;filter:drop-shadow(0 1px 1px white)}
+.pen text{font:900 18px "Apple SD Gothic Neo","Malgun Gothic",sans-serif;paint-order:stroke fill;stroke-width:5;stroke:#fffaf0;fill:#b51827}
+#atlas{color:var(--ink);background:#211133;border:1px solid #8754b0;border-radius:18px;width:min(96%,620px);max-height:94dvh;padding:14px;overscroll-behavior:contain}
+#atlas::backdrop{background:#0e051ecc}
+body:has(#atlas[open]){overflow:hidden}
+#atlas header,#artControls{display:flex;align-items:center;gap:8px}
+#atlas header{margin-bottom:12px}
+#artTitle{font-size:1.17rem;margin:0 auto 0 0;color:var(--gold)}
+#atlas header button{min-height:38px;font-size:.9rem;flex:none;padding:4px 9px}
+#artGrid h3{font-size:.93rem;color:var(--soft);margin:16px 0 6px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(82px,1fr));gap:7px}
+.tiles button{padding:0 0 4px;overflow:hidden;border-width:1px;font-size:.9rem}
+.tiles img{display:block;width:100%;aspect-ratio:1;object-fit:contain;background:#fffaf0;margin-bottom:3px}
+#artDetail .plate{width:min(100%,330px);aspect-ratio:1}
+#artDetail .wide{width:100%;aspect-ratio:2}
+#artText{font-size:1.04rem;text-align:center;margin:12px 0;text-wrap:balance}
+#artControls button{min-height:42px;font-size:.9rem;padding:5px}
+#ink[aria-pressed=true]{border-color:#ff98ad;color:#ffb7c5}
+.entry .picLink{display:block;min-height:0;margin:8px auto;padding:0;border:none}
+.picLink img{width:106px;display:block;border-radius:8px}
+@media(max-height:620px){.enlarge .plate{height:100px}.enlarge .wide{height:auto;width:min(100%,244px)}}
+#library h1{font-size:1.75rem;letter-spacing:-1px}
+#library p,#library small{color:var(--muted);font-size:.86rem}
+#library h2{font-size:.95rem;margin:22px 2px 8px;color:var(--soft)}
+#resume{width:100%;margin:0 0 14px;display:flex;gap:5px;flex-wrap:wrap;justify-content:space-between;padding:10px 12px;align-items:center}
+#resume small{color:#3b2106;font-weight:800}
+.actions button,#controls button{font-size:.94rem;min-height:42px}
+.actions button[aria-pressed=true],#pause[aria-pressed=true]{color:var(--gold);border-color:var(--gold)}
+.units{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.unit{display:grid;gap:4px;padding:11px 12px;text-align:left;font-size:clamp(.92rem,4.2vw,1.06rem)}
+.unit small,.bookline{display:flex;justify-content:space-between;align-items:center}
+.unit.finished{border-color:#47796b}
+.unit.finished b{color:var(--mint)}
+.unit.started b{color:var(--gold)}
+#finder{width:100%;margin:12px 0 0}
+#results{display:grid;gap:8px;margin-top:10px}
+.entry{padding:10px 12px;display:grid;gap:4px}
+.entry b{color:var(--gold);font-size:1.1rem}
+.entry .bookline button{min-height:36px;flex:none;padding:3px 10px;font-size:.88rem}
+.entry button[aria-pressed=true],#save[aria-pressed=true]::after{color:var(--pink)}
+#save{position:relative;background:none;padding:0;border:0;flex:none;line-height:0}
+#save[aria-pressed=true]::after{content:"♥";position:absolute;bottom:9px;left:0;font-size:1.35rem;text-shadow:0 1px 3px #180824}
+#book{font-size:.85rem;font-weight:700;text-align:center;color:var(--soft)}
+#controls{justify-content:center}
+
+.artError{display:block;color:#482640;padding:12px}
+#scope{font-size:.84rem;color:var(--pink);text-align:center}
+#scope:empty,#illustration:empty{display:none}
+.slot.space{width:.38em}
+.slot.space::after{display:none}
+mark.long{font-size:.88em}
+#storageWarning{position:relative;text-align:center;color:var(--gold);font-size:.9rem}
+@media(max-height:540px){#explain{gap:2px}}
+select{font:inherit;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 10px;min-width:0;flex:1;width:100%;font-size:16px}
+#shelf{display:flex;gap:8px;margin-bottom:10px}
+#shelf button{flex:none;min-height:43px;font-size:.88rem}
+#shelfTitle{font-size:.9rem;color:var(--soft);font-weight:800}
+#pagebar{display:flex;align-items:center;gap:8px;margin-top:16px}
+#pagebar button{flex:none;min-height:42px;padding:3px 13px}
+#library a,#help summary{color:var(--soft)}
+#help{margin-top:14px;padding:12px;font-size:.9rem}
+#help p{margin:7px 0}
+#help summary{cursor:pointer;font-weight:800}
+#credit{margin-top:18px;text-align:center;font-size:.79rem;color:var(--muted)}
+#credit a{color:inherit}
+#library .unit{overflow-wrap:anywhere}
+#library .entry .bookline b{flex:1}
+#library .entry .bookline{flex-wrap:wrap}
+.entry .bookline button{white-space:nowrap}
+#library #info{padding:6px 2px 10px;line-height:1.45}
+#library .unit small{font-variant-numeric:tabular-nums}
+#library .unit small b{font-size:.8rem}
+#library .actions{gap:6px}
+@media(max-width:380px){.actions button{font-size:.83rem;padding:5px 2px}.unit{padding-inline:8px}}
+#opening{position:relative;width:min(95%,500px);margin:20vh auto;text-align:center;padding:22px}
+#opening a{color:var(--gold)}
+#credits{display:block;margin-top:8px}
+#save:disabled{opacity:1}
+.unit.started{border-color:#c49250}
+</style>
+</head>
+<body>
+<div id="opening" class="panel" hidden><p id="loading" role="status">단어장을 펼치는 중이라고양!</p><a href="./">기본 과정으로</a></div>
+<p id="storageWarning" hidden>이 브라우저에서는 창을 닫으면 기록이 사라져.</p>
+<section id="library" hidden>
+<header><img id="homeCat" alt="" width="56"><div><h1>국어고양</h1><p id="totals"></p></div><button id="atlasOpen">그림 사전</button></header>
+<div id="shelf" hidden><select id="shelves" aria-label="단어장 선택"></select></div>
+<p id="info" hidden></p>
+<button class="primary" id="resume"></button>
+<div class="actions"><button id="browse">연습 선택</button><button id="saved">모아둔 카드</button><button id="search">단어 검색</button></div>
+<input type="search" id="finder" aria-label="단어 검색" placeholder="이 단어장에서 낱말, 한자, 뜻 찾기" hidden>
+<div id="pagebar" hidden><button id="prevPage" aria-label="앞 묶음">‹</button><select id="pages" aria-label="연습 범위"></select><button id="nextPage" aria-label="뒤 묶음">›</button></div>
+<div id="lessons"></div>
+<div id="results" hidden></div>
+<details id="help" class="panel"><summary>처음이라면 · 공부 방법</summary>
+<p>예문의 노란 말을 보고 뜻이 바로 떠오르면 3초 안에 ‘안다’를 눌러. 풀이가 생각과 같으면 ‘맞아’, 다르면 ‘다시 봐야겠다’를 골라.</p>
+<p>시간이 지나면 풀이가 열려. 익힐 말만 문장 안에 따라 쓰고, 다른 예문에서 두 번 연속 맞히면 통과야. 첫 빈칸은 첫 글자 힌트야.</p>
+<p>고양이를 눌러 저장해 둔 카드는 같은 단어장에서 다시 풀 수 있어. 기록은 이 브라우저에만 남아.</p></details>
+<div id="credit"><a href="./">전체 단어장</a> · <a href="about.html">출처</a></div>
+</section>
+<dialog id="atlas" aria-labelledby="artTitle">
+<header><h2 id="artTitle">그림 사전</h2><button id="artList">목록</button><button id="artClose">닫기</button></header>
+<div id="artGrid"></div>
+<div id="artDetail" hidden>
+<div id="artPrint"></div><p id="artText"></p>
+<div id="artControls"><button id="artPrev">‹ 이전</button><button id="ink">빨간펜</button><button id="artNext">다음 ›</button></div>
+</div>
+</dialog>
+<main hidden>
+<div id="book" hidden></div>
+<article class="panel">
+<div class="trow">
+<p id="catSpeech" role="status"></p>
+<button id="save" aria-label="카드 담기"><img id="quizCat" alt="고양고양이" width="48" height="53"></button>
+</div>
+<div class="prompt">
+<h1 id="sentence"></h1>
+<form hidden><input id="answer" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"></form>
+</div>
+<div aria-live="polite">
+<div id="explain" hidden>
+<p id="scope"></p>
+<p id="definition"><span id="origin"></span><span id="meaning"></span></p>
+<p id="usage"></p><p id="near"></p>
+<div id="illustration"></div>
+<dl id="links" aria-label="풀이에 나온 말"></dl>
+</div>
+<p id="status"></p><p id="summary" hidden></p>
+</div>
+<p id="feedback" role="status"></p>
+</article>
+<footer class="panel">
+<div class="line"><span><strong>국어고양</strong><span id="stage"></span></span><span id="count"></span><button id="undo">↶ 이전</button></div>
+<div id="rail"><div id="fill"></div></div>
+<nav><button id="again" hidden>다시 봐야겠다</button><button class="primary" id="know">안다</button></nav>
+<div class="tools"><span id="result"></span><small id="keys"></small></div>
+</footer>
+<div id="controls"><button id="home">연습 선택</button><button id="pause" hidden>멈춤</button><button id="redo" hidden>다시 풀기</button></div>
+</main>
+<script>
+// 고양고양이 · FABLE 80758c4 · 원본과 같은 30×33 픽셀을 색별로 묶음
+const faces={
+ normal:"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMCAzMyIgc2hhcGUtcmVuZGVyaW5nPSJjcmlzcEVkZ2VzIj48cGF0aCBmaWxsPSIjMjExYjFiIiBkPSJNNSAwaDN2MWgtM3pNMjIgMGgzdjFoLTN6TTQgMWgxdjFoLTF6TTggMWgxdjFoLTF6TTIxIDFoMXYxaC0xek0yNSAxaDF2MWgtMXpNNCAyaDF2MWgtMXpNOCAyaDF2MWgtMXpNMTQgMmgydjFoLTJ6TTIxIDJoMXYxaC0xek0yNSAyaDF2MWgtMXpNMyAzaDF2MWgtMXpNOCAzaDF2MWgtMXpNMTMgM2g0djFoLTR6TTIxIDNoMXYxaC0xek0yNiAzaDF2MWgtMXpNMyA0aDF2MWgtMXpNOCA0aDF2MWgtMXpNMTEgNGgydjFoLTJ6TTE3IDRoMnYxaC0yek0yMSA0aDF2MWgtMXpNMjYgNGgxdjFoLTF6TTMgNWgxdjFoLTF6TTggNWgzdjFoLTN6TTE5IDVoM3YxaC0zek0yNiA1aDF2MWgtMXpNMyA2aDF2MWgtMXpNNyA2aDF2MWgtMXpNMjIgNmgxdjFoLTF6TTI2IDZoMXYxaC0xek0zIDdoMXYxaC0xek02IDdoMXYxaC0xek0yMyA3aDJ2MWgtMnpNMjYgN2gxdjFoLTF6TTMgOGgzdjFoLTN6TTI1IDhoMnYxaC0yek00IDloMXYxaC0xek0yNiA5aDF2MWgtMXpNMyAxMGgxdjFoLTF6TTI3IDEwaDF2MWgtMXpNMyAxMWgxdjFoLTF6TTI3IDExaDF2MWgtMXpNMiAxMmgxdjFoLTF6TTI3IDEyaDF2MWgtMXpNMiAxM2gxdjFoLTF6TTI3IDEzaDF2MWgtMXpNMiAxNGgxdjFoLTF6TTI3IDE0aDF2MWgtMXpNMiAxNWgxdjFoLTF6TTI3IDE1aDF2MWgtMXpNMiAxNmgxdjFoLTF6TTI3IDE2aDF2MWgtMXpNMyAxN2gxdjFoLTF6TTI3IDE3aDF2MWgtMXpNMyAxOGgxdjFoLTF6TTI3IDE4aDF2MWgtMXpNMyAxOWgxdjFoLTF6TTI3IDE5aDF2MWgtMXpNMyAyMGgxdjFoLTF6TTI3IDIwaDF2MWgtMXpNNCAyMWgxdjFoLTF6TTI2IDIxaDF2MWgtMXpNNCAyMmgxdjFoLTF6TTI2IDIyaDF2MWgtMXpNNSAyM2gydjFoLTJ6TTIzIDIzaDN2MWgtM3pNNyAyNGgzdjFoLTN6TTIwIDI0aDN2MWgtM3pNMTAgMjVoMXYxaC0xek0xOSAyNWgxdjFoLTF6TTEwIDI2aDF2MWgtMXpNMTkgMjZoMXYxaC0xek0xMCAyN2gxdjFoLTF6TTE5IDI3aDF2MWgtMXpNMTAgMjhoMXYxaC0xek0xOSAyOGgxdjFoLTF6TTEwIDI5aDF2MWgtMXpNMTkgMjloMXYxaC0xek0xMCAzMGgxdjFoLTF6TTE5IDMwaDJ2MWgtMnpNMTAgMzFoMXYxaC0xek0yMSAzMWgxdjFoLTF6TTExIDMyaDEwdjFoLTEweiIvPjxwYXRoIGZpbGw9IiNmNDliYmYiIGQ9Ik01IDFoM3YxaC0zek0yMiAxaDN2MWgtM3pNNSAyaDF2MWgtMXpNMjIgMmgxdjFoLTF6TTQgM2gxdjFoLTF6TTcgM2gxdjFoLTF6TTIyIDNoMXYxaC0xek0yNSAzaDF2MWgtMXpNNCA0aDF2MWgtMXpNNyA0aDF2MWgtMXpNMjIgNGgxdjFoLTF6TTI1IDRoMXYxaC0xek00IDVoMXYxaC0xek03IDVoMXYxaC0xek0yMiA1aDF2MWgtMXpNMjUgNWgxdjFoLTF6TTQgNmgxdjFoLTF6TTYgNmgxdjFoLTF6TTIzIDZoMXYxaC0xek0yNSA2aDF2MWgtMXpNNCA3aDJ2MWgtMnpNMjUgN2gxdjFoLTF6Ii8+PHBhdGggZmlsbD0iI2ZiY2ZlMSIgZD0iTTYgMmgydjFoLTJ6TTIzIDJoMnYxaC0yek01IDNoMnYxaC0yek0yMyAzaDJ2MWgtMnpNNSA0aDJ2MWgtMnpNMjMgNGgydjFoLTJ6TTUgNWgydjFoLTJ6TTIzIDVoMnYxaC0yek01IDZoMXYxaC0xek0yNCA2aDF2MWgtMXpNNSAxOGgzdjFoLTN6TTIzIDE4aDN2MWgtM3pNNSAxOWgzdjFoLTN6TTIzIDE5aDN2MWgtM3oiLz48cGF0aCBmaWxsPSIjZmZmZmZmIiBkPSJNMTMgNGg0djFoLTR6TTExIDVoMnYxaC0yek0xNyA1aDJ2MWgtMnpNOCA2aDV2MWgtNXpNMTcgNmg1djFoLTV6TTcgN2g3djFoLTd6TTE2IDdoN3YxaC03ek02IDhoMTl2MWgtMTl6TTUgOWgyMXYxaC0yMXpNNCAxMGgyM3YxaC0yM3pNNCAxMWgyM3YxaC0yM3pNMyAxMmgzdjFoLTN6TTEwIDEyaDEwdjFoLTEwek0yNCAxMmgzdjFoLTN6TTMgMTNoMnYxaC0yek0xMSAxM2g4djFoLTh6TTI1IDEzaDJ2MWgtMnpNMyAxNGgydjFoLTJ6TTcgMTRoMnYxaC0yek0xMSAxNGg4djFoLTh6TTIxIDE0aDJ2MWgtMnpNMjUgMTRoMnYxaC0yek0zIDE1aDJ2MWgtMnpNMTEgMTVoOHYxaC04ek0yNSAxNWgydjFoLTJ6TTMgMTZoM3YxaC0zek0xMCAxNmgxMHYxaC0xMHpNMjQgMTZoM3YxaC0zek00IDE3aDEwdjFoLTEwek0xOCAxN2g5djFoLTl6TTQgMThoMXYxaC0xek04IDE4aDR2MWgtNHpNMjAgMThoM3YxaC0zek0yNiAxOGgxdjFoLTF6TTQgMTloMXYxaC0xek04IDE5aDV2MWgtNXpNMTkgMTloNHYxaC00ek0yNiAxOWgxdjFoLTF6TTQgMjBoMTB2MWgtMTB6TTE4IDIwaDl2MWgtOXpNNSAyMWgyMXYxaC0yMXpNNSAyMmgyMXYxaC0yMXpNNyAyM2gxNnYxaC0xNnpNMTAgMjRoMTB2MWgtMTB6TTExIDI1aDh2MWgtOHpNMTEgMjZoOHYxaC04ek0xMSAyN2g4djFoLTh6TTExIDI4aDh2MWgtOHpNMTEgMjloOHYxaC04ek0xMSAzMGg4djFoLTh6TTExIDMxaDEwdjFoLTEweiIvPjxwYXRoIGZpbGw9IiNlOWRjY2IiIGQ9Ik0xMyA1aDR2MWgtNHpNMTMgNmg0djFoLTR6TTE0IDdoMnYxaC0yeiIvPjxwYXRoIGZpbGw9IiMxNDE0MTQiIGQ9Ik02IDEyaDR2MWgtNHpNMjAgMTJoNHYxaC00ek01IDEzaDZ2MWgtNnpNMTkgMTNoNnYxaC02ek01IDE0aDJ2MWgtMnpNOSAxNGgydjFoLTJ6TTE5IDE0aDJ2MWgtMnpNMjMgMTRoMnYxaC0yek01IDE1aDZ2MWgtNnpNMTkgMTVoNnYxaC02ek02IDE2aDR2MWgtNHpNMjAgMTZoNHYxaC00eiIvPjxwYXRoIGZpbGw9IiNmZjllYzYiIGQ9Ik0xNCAxN2g0djFoLTR6TTE0IDE4aDR2MWgtNHoiLz48cGF0aCBmaWxsPSIjZmY3ZWIwIiBkPSJNMTIgMThoMnYxaC0yek0xOCAxOGgydjFoLTJ6TTEzIDE5aDZ2MWgtNnpNMTQgMjBoNHYxaC00eiIvPjxwYXRoIGZpbGw9IiNjOThhMDAiIGQ9Ik0yMiAyN2gzdjFoLTN6TTIxIDI4aDF2MWgtMXpNMjUgMjhoMXYxaC0xek0yMSAyOWgxdjFoLTF6TTI1IDI5aDF2MWgtMXpNMjEgMzBoMXYxaC0xek0yNSAzMGgxdjFoLTF6TTIyIDMxaDN2MWgtM3oiLz48cGF0aCBmaWxsPSIjZjViMzAxIiBkPSJNMjIgMjhoMXYxaC0xek0yNCAyOGgxdjFoLTF6TTIyIDI5aDN2MWgtM3pNMjIgMzBoM3YxaC0zeiIvPjxwYXRoIGZpbGw9IiNmZmUwOGEiIGQ9Ik0yMyAyOGgxdjFoLTF6Ii8+PC9zdmc+",
+ evil:"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMCAzMyIgc2hhcGUtcmVuZGVyaW5nPSJjcmlzcEVkZ2VzIj48cGF0aCBmaWxsPSIjMjExYjFiIiBkPSJNNSAwaDN2MWgtM3pNMjIgMGgzdjFoLTN6TTQgMWgxdjFoLTF6TTggMWgxdjFoLTF6TTIxIDFoMXYxaC0xek0yNSAxaDF2MWgtMXpNNCAyaDF2MWgtMXpNOCAyaDF2MWgtMXpNMTQgMmgydjFoLTJ6TTIxIDJoMXYxaC0xek0yNSAyaDF2MWgtMXpNMyAzaDF2MWgtMXpNOCAzaDF2MWgtMXpNMTMgM2g0djFoLTR6TTIxIDNoMXYxaC0xek0yNiAzaDF2MWgtMXpNMyA0aDF2MWgtMXpNOCA0aDF2MWgtMXpNMTEgNGgydjFoLTJ6TTE3IDRoMnYxaC0yek0yMSA0aDF2MWgtMXpNMjYgNGgxdjFoLTF6TTMgNWgxdjFoLTF6TTggNWgzdjFoLTN6TTE5IDVoM3YxaC0zek0yNiA1aDF2MWgtMXpNMyA2aDF2MWgtMXpNNyA2aDF2MWgtMXpNMjIgNmgxdjFoLTF6TTI2IDZoMXYxaC0xek0zIDdoMXYxaC0xek02IDdoMXYxaC0xek0yMyA3aDJ2MWgtMnpNMjYgN2gxdjFoLTF6TTMgOGgzdjFoLTN6TTI1IDhoMnYxaC0yek00IDloMXYxaC0xek0yNiA5aDF2MWgtMXpNMyAxMGgxdjFoLTF6TTI3IDEwaDF2MWgtMXpNMyAxMWgxdjFoLTF6TTI3IDExaDF2MWgtMXpNMiAxMmgxdjFoLTF6TTI3IDEyaDF2MWgtMXpNMiAxM2gxdjFoLTF6TTI3IDEzaDF2MWgtMXpNMiAxNGgxdjFoLTF6TTI3IDE0aDF2MWgtMXpNMiAxNWgxdjFoLTF6TTI3IDE1aDF2MWgtMXpNMiAxNmgxdjFoLTF6TTI3IDE2aDF2MWgtMXpNMyAxN2gxdjFoLTF6TTI3IDE3aDF2MWgtMXpNMyAxOGgxdjFoLTF6TTI3IDE4aDF2MWgtMXpNMyAxOWgxdjFoLTF6TTI3IDE5aDF2MWgtMXpNMyAyMGgxdjFoLTF6TTI3IDIwaDF2MWgtMXpNNCAyMWgxdjFoLTF6TTI2IDIxaDF2MWgtMXpNNCAyMmgxdjFoLTF6TTI2IDIyaDF2MWgtMXpNNSAyM2gydjFoLTJ6TTIzIDIzaDN2MWgtM3pNNyAyNGgzdjFoLTN6TTIwIDI0aDN2MWgtM3pNMTAgMjVoMXYxaC0xek0xOSAyNWgxdjFoLTF6TTEwIDI2aDF2MWgtMXpNMTkgMjZoMXYxaC0xek0xMCAyN2gxdjFoLTF6TTE5IDI3aDF2MWgtMXpNMTAgMjhoMXYxaC0xek0xOSAyOGgxdjFoLTF6TTEwIDI5aDF2MWgtMXpNMTkgMjloMXYxaC0xek0xMCAzMGgxdjFoLTF6TTE5IDMwaDJ2MWgtMnpNMTAgMzFoMXYxaC0xek0yMSAzMWgxdjFoLTF6TTExIDMyaDEwdjFoLTEweiIvPjxwYXRoIGZpbGw9IiNmNDliYmYiIGQ9Ik01IDFoM3YxaC0zek0yMiAxaDN2MWgtM3pNNSAyaDF2MWgtMXpNMjIgMmgxdjFoLTF6TTQgM2gxdjFoLTF6TTcgM2gxdjFoLTF6TTIyIDNoMXYxaC0xek0yNSAzaDF2MWgtMXpNNCA0aDF2MWgtMXpNNyA0aDF2MWgtMXpNMjIgNGgxdjFoLTF6TTI1IDRoMXYxaC0xek00IDVoMXYxaC0xek03IDVoMXYxaC0xek0yMiA1aDF2MWgtMXpNMjUgNWgxdjFoLTF6TTQgNmgxdjFoLTF6TTYgNmgxdjFoLTF6TTIzIDZoMXYxaC0xek0yNSA2aDF2MWgtMXpNNCA3aDJ2MWgtMnpNMjUgN2gxdjFoLTF6Ii8+PHBhdGggZmlsbD0iI2ZiY2ZlMSIgZD0iTTYgMmgydjFoLTJ6TTIzIDJoMnYxaC0yek01IDNoMnYxaC0yek0yMyAzaDJ2MWgtMnpNNSA0aDJ2MWgtMnpNMjMgNGgydjFoLTJ6TTUgNWgydjFoLTJ6TTIzIDVoMnYxaC0yek01IDZoMXYxaC0xek0yNCA2aDF2MWgtMXpNNSAxOGgzdjFoLTN6TTIzIDE4aDN2MWgtM3pNNSAxOWgzdjFoLTN6TTIzIDE5aDN2MWgtM3oiLz48cGF0aCBmaWxsPSIjZmZmZmZmIiBkPSJNMTMgNGg0djFoLTR6TTExIDVoMnYxaC0yek0xNyA1aDJ2MWgtMnpNOCA2aDV2MWgtNXpNMTcgNmg1djFoLTV6TTcgN2g3djFoLTd6TTE2IDdoN3YxaC03ek02IDhoMTl2MWgtMTl6TTUgOWgyMXYxaC0yMXpNNCAxMGgyM3YxaC0yM3pNNCAxMWgyM3YxaC0yM3pNMyAxMmgyNHYxaC0yNHpNMyAxM2gydjFoLTJ6TTggMTNoMTR2MWgtMTR6TTI1IDEzaDJ2MWgtMnpNMyAxNGgzdjFoLTN6TTEwIDE0aDEwdjFoLTEwek0yNCAxNGgzdjFoLTN6TTMgMTVoNHYxaC00ek0xMSAxNWg4djFoLTh6TTIzIDE1aDR2MWgtNHpNMyAxNmgyNHYxaC0yNHpNNCAxN2gxMHYxaC0xMHpNMTggMTdoOXYxaC05ek00IDE4aDF2MWgtMXpNOCAxOGg0djFoLTR6TTIwIDE4aDN2MWgtM3pNMjYgMThoMXYxaC0xek00IDE5aDF2MWgtMXpNOCAxOWg1djFoLTV6TTE5IDE5aDR2MWgtNHpNMjYgMTloMXYxaC0xek00IDIwaDEwdjFoLTEwek0xOCAyMGg5djFoLTl6TTUgMjFoMjF2MWgtMjF6TTUgMjJoMjF2MWgtMjF6TTcgMjNoMTZ2MWgtMTZ6TTEwIDI0aDEwdjFoLTEwek0xMSAyNWg4djFoLTh6TTExIDI2aDh2MWgtOHpNMTEgMjdoOHYxaC04ek0xMSAyOGg4djFoLTh6TTExIDI5aDh2MWgtOHpNMTEgMzBoOHYxaC04ek0xMSAzMWgxMHYxaC0xMHoiLz48cGF0aCBmaWxsPSIjZTlkY2NiIiBkPSJNMTMgNWg0djFoLTR6TTEzIDZoNHYxaC00ek0xNCA3aDJ2MWgtMnoiLz48cGF0aCBmaWxsPSIjMTQxNDE0IiBkPSJNNSAxM2gzdjFoLTN6TTIyIDEzaDN2MWgtM3pNNiAxNGg0djFoLTR6TTIwIDE0aDR2MWgtNHpNNyAxNWg0djFoLTR6TTE5IDE1aDR2MWgtNHoiLz48cGF0aCBmaWxsPSIjZmY5ZWM2IiBkPSJNMTQgMTdoNHYxaC00ek0xNCAxOGg0djFoLTR6Ii8+PHBhdGggZmlsbD0iI2ZmN2ViMCIgZD0iTTEyIDE4aDJ2MWgtMnpNMTggMThoMnYxaC0yek0xMyAxOWg2djFoLTZ6TTE0IDIwaDR2MWgtNHoiLz48cGF0aCBmaWxsPSIjYzk4YTAwIiBkPSJNMjIgMjdoM3YxaC0zek0yMSAyOGgxdjFoLTF6TTI1IDI4aDF2MWgtMXpNMjEgMjloMXYxaC0xek0yNSAyOWgxdjFoLTF6TTIxIDMwaDF2MWgtMXpNMjUgMzBoMXYxaC0xek0yMiAzMWgzdjFoLTN6Ii8+PHBhdGggZmlsbD0iI2Y1YjMwMSIgZD0iTTIyIDI4aDF2MWgtMXpNMjQgMjhoMXYxaC0xek0yMiAyOWgzdjFoLTN6TTIyIDMwaDN2MWgtM3oiLz48cGF0aCBmaWxsPSIjZmZlMDhhIiBkPSJNMjMgMjhoMXYxaC0xeiIvPjwvc3ZnPg==",
+ win:"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMCAzMyIgc2hhcGUtcmVuZGVyaW5nPSJjcmlzcEVkZ2VzIj48cGF0aCBmaWxsPSIjMjExYjFiIiBkPSJNNSAwaDN2MWgtM3pNMjIgMGgzdjFoLTN6TTQgMWgxdjFoLTF6TTggMWgxdjFoLTF6TTIxIDFoMXYxaC0xek0yNSAxaDF2MWgtMXpNNCAyaDF2MWgtMXpNOCAyaDF2MWgtMXpNMTQgMmgydjFoLTJ6TTIxIDJoMXYxaC0xek0yNSAyaDF2MWgtMXpNMyAzaDF2MWgtMXpNOCAzaDF2MWgtMXpNMTMgM2g0djFoLTR6TTIxIDNoMXYxaC0xek0yNiAzaDF2MWgtMXpNMyA0aDF2MWgtMXpNOCA0aDF2MWgtMXpNMTEgNGgydjFoLTJ6TTE3IDRoMnYxaC0yek0yMSA0aDF2MWgtMXpNMjYgNGgxdjFoLTF6TTMgNWgxdjFoLTF6TTggNWgzdjFoLTN6TTE5IDVoM3YxaC0zek0yNiA1aDF2MWgtMXpNMyA2aDF2MWgtMXpNNyA2aDF2MWgtMXpNMjIgNmgxdjFoLTF6TTI2IDZoMXYxaC0xek0zIDdoMXYxaC0xek02IDdoMXYxaC0xek0yMyA3aDJ2MWgtMnpNMjYgN2gxdjFoLTF6TTMgOGgzdjFoLTN6TTI1IDhoMnYxaC0yek00IDloMXYxaC0xek0yNiA5aDF2MWgtMXpNMyAxMGgxdjFoLTF6TTI3IDEwaDF2MWgtMXpNMyAxMWgxdjFoLTF6TTI3IDExaDF2MWgtMXpNMiAxMmgxdjFoLTF6TTI3IDEyaDF2MWgtMXpNMiAxM2gxdjFoLTF6TTI3IDEzaDF2MWgtMXpNMiAxNGgxdjFoLTF6TTI3IDE0aDF2MWgtMXpNMiAxNWgxdjFoLTF6TTI3IDE1aDF2MWgtMXpNMiAxNmgxdjFoLTF6TTI3IDE2aDF2MWgtMXpNMyAxN2gxdjFoLTF6TTI3IDE3aDF2MWgtMXpNMyAxOGgxdjFoLTF6TTI3IDE4aDF2MWgtMXpNMyAxOWgxdjFoLTF6TTI3IDE5aDF2MWgtMXpNMyAyMGgxdjFoLTF6TTI3IDIwaDF2MWgtMXpNNCAyMWgxdjFoLTF6TTI2IDIxaDF2MWgtMXpNNCAyMmgxdjFoLTF6TTI2IDIyaDF2MWgtMXpNNSAyM2gydjFoLTJ6TTIzIDIzaDN2MWgtM3pNNyAyNGgzdjFoLTN6TTIwIDI0aDN2MWgtM3pNMTAgMjVoMXYxaC0xek0xOSAyNWgxdjFoLTF6TTEwIDI2aDF2MWgtMXpNMTkgMjZoMXYxaC0xek0xMCAyN2gxdjFoLTF6TTE5IDI3aDF2MWgtMXpNMTAgMjhoMXYxaC0xek0xOSAyOGgxdjFoLTF6TTEwIDI5aDF2MWgtMXpNMTkgMjloMXYxaC0xek0xMCAzMGgxdjFoLTF6TTE5IDMwaDJ2MWgtMnpNMTAgMzFoMXYxaC0xek0yMSAzMWgxdjFoLTF6TTExIDMyaDEwdjFoLTEweiIvPjxwYXRoIGZpbGw9IiNmNDliYmYiIGQ9Ik01IDFoM3YxaC0zek0yMiAxaDN2MWgtM3pNNSAyaDF2MWgtMXpNMjIgMmgxdjFoLTF6TTQgM2gxdjFoLTF6TTcgM2gxdjFoLTF6TTIyIDNoMXYxaC0xek0yNSAzaDF2MWgtMXpNNCA0aDF2MWgtMXpNNyA0aDF2MWgtMXpNMjIgNGgxdjFoLTF6TTI1IDRoMXYxaC0xek00IDVoMXYxaC0xek03IDVoMXYxaC0xek0yMiA1aDF2MWgtMXpNMjUgNWgxdjFoLTF6TTQgNmgxdjFoLTF6TTYgNmgxdjFoLTF6TTIzIDZoMXYxaC0xek0yNSA2aDF2MWgtMXpNNCA3aDJ2MWgtMnpNMjUgN2gxdjFoLTF6Ii8+PHBhdGggZmlsbD0iI2ZiY2ZlMSIgZD0iTTYgMmgydjFoLTJ6TTIzIDJoMnYxaC0yek01IDNoMnYxaC0yek0yMyAzaDJ2MWgtMnpNNSA0aDJ2MWgtMnpNMjMgNGgydjFoLTJ6TTUgNWgydjFoLTJ6TTIzIDVoMnYxaC0yek01IDZoMXYxaC0xek0yNCA2aDF2MWgtMXpNNSAxOGgzdjFoLTN6TTIzIDE4aDN2MWgtM3pNNSAxOWgzdjFoLTN6TTIzIDE5aDN2MWgtM3oiLz48cGF0aCBmaWxsPSIjZmZmZmZmIiBkPSJNMTMgNGg0djFoLTR6TTExIDVoMnYxaC0yek0xNyA1aDJ2MWgtMnpNOCA2aDV2MWgtNXpNMTcgNmg1djFoLTV6TTcgN2g3djFoLTd6TTE2IDdoN3YxaC03ek02IDhoMTl2MWgtMTl6TTUgOWgyMXYxaC0yMXpNNCAxMGgyM3YxaC0yM3pNNCAxMWgyM3YxaC0yM3pNMyAxMmgzdjFoLTN6TTEyIDEyaDZ2MWgtNnpNMjQgMTJoM3YxaC0zek0zIDEzaDJ2MWgtMnpNMTMgMTNoNHYxaC00ek0yNSAxM2gydjFoLTJ6TTMgMTRoMnYxaC0yek03IDE0aDJ2MWgtMnpNMTMgMTRoNHYxaC00ek0xOSAxNGgydjFoLTJ6TTI1IDE0aDJ2MWgtMnpNMyAxNWgydjFoLTJ6TTcgMTVoMnYxaC0yek0xMyAxNWg0djFoLTR6TTE5IDE1aDJ2MWgtMnpNMjUgMTVoMnYxaC0yek0zIDE2aDN2MWgtM3pNMTIgMTZoNnYxaC02ek0yNCAxNmgzdjFoLTN6TTQgMTdoMTB2MWgtMTB6TTE4IDE3aDl2MWgtOXpNNCAxOGgxdjFoLTF6TTggMThoNHYxaC00ek0yMCAxOGgzdjFoLTN6TTI2IDE4aDF2MWgtMXpNNCAxOWgxdjFoLTF6TTggMTloNXYxaC01ek0xOSAxOWg0djFoLTR6TTI2IDE5aDF2MWgtMXpNNCAyMGgxMHYxaC0xMHpNMTggMjBoOXYxaC05ek01IDIxaDIxdjFoLTIxek01IDIyaDIxdjFoLTIxek03IDIzaDE2djFoLTE2ek0xMCAyNGgxMHYxaC0xMHpNMTEgMjVoOHYxaC04ek0xMSAyNmg4djFoLTh6TTExIDI3aDh2MWgtOHpNMTEgMjhoOHYxaC04ek0xMSAyOWg4djFoLTh6TTExIDMwaDh2MWgtOHpNMTEgMzFoMTB2MWgtMTB6Ii8+PHBhdGggZmlsbD0iI2U5ZGNjYiIgZD0iTTEzIDVoNHYxaC00ek0xMyA2aDR2MWgtNHpNMTQgN2gydjFoLTJ6Ii8+PHBhdGggZmlsbD0iIzE0MTQxNCIgZD0iTTYgMTJoNnYxaC02ek0xOCAxMmg2djFoLTZ6TTUgMTNoOHYxaC04ek0xNyAxM2g4djFoLTh6TTUgMTRoMnYxaC0yek05IDE0aDR2MWgtNHpNMTcgMTRoMnYxaC0yek0yMSAxNGg0djFoLTR6TTUgMTVoMnYxaC0yek05IDE1aDR2MWgtNHpNMTcgMTVoMnYxaC0yek0yMSAxNWg0djFoLTR6TTYgMTZoNnYxaC02ek0xOCAxNmg2djFoLTZ6Ii8+PHBhdGggZmlsbD0iI2ZmOWVjNiIgZD0iTTE0IDE3aDR2MWgtNHpNMTQgMThoNHYxaC00eiIvPjxwYXRoIGZpbGw9IiNmZjdlYjAiIGQ9Ik0xMiAxOGgydjFoLTJ6TTE4IDE4aDJ2MWgtMnpNMTMgMTloNnYxaC02ek0xNCAyMGg0djFoLTR6Ii8+PHBhdGggZmlsbD0iI2M5OGEwMCIgZD0iTTIyIDI3aDN2MWgtM3pNMjEgMjhoMXYxaC0xek0yNSAyOGgxdjFoLTF6TTIxIDI5aDF2MWgtMXpNMjUgMjloMXYxaC0xek0yMSAzMGgxdjFoLTF6TTI1IDMwaDF2MWgtMXpNMjIgMzFoM3YxaC0zeiIvPjxwYXRoIGZpbGw9IiNmNWIzMDEiIGQ9Ik0yMiAyOGgxdjFoLTF6TTI0IDI4aDF2MWgtMXpNMjIgMjloM3YxaC0zek0yMiAzMGgzdjFoLTN6Ii8+PHBhdGggZmlsbD0iI2ZmZTA4YSIgZD0iTTIzIDI4aDF2MWgtMXoiLz48L3N2Zz4=",
+ sour:"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMCAzMyIgc2hhcGUtcmVuZGVyaW5nPSJjcmlzcEVkZ2VzIj48cGF0aCBmaWxsPSIjMjExYjFiIiBkPSJNNSAwaDN2MWgtM3pNMjIgMGgzdjFoLTN6TTQgMWgxdjFoLTF6TTggMWgxdjFoLTF6TTIxIDFoMXYxaC0xek0yNSAxaDF2MWgtMXpNNCAyaDF2MWgtMXpNOCAyaDF2MWgtMXpNMTQgMmgydjFoLTJ6TTIxIDJoMXYxaC0xek0yNSAyaDF2MWgtMXpNMyAzaDF2MWgtMXpNOCAzaDF2MWgtMXpNMTMgM2g0djFoLTR6TTIxIDNoMXYxaC0xek0yNiAzaDF2MWgtMXpNMyA0aDF2MWgtMXpNOCA0aDF2MWgtMXpNMTEgNGgydjFoLTJ6TTE3IDRoMnYxaC0yek0yMSA0aDF2MWgtMXpNMjYgNGgxdjFoLTF6TTMgNWgxdjFoLTF6TTggNWgzdjFoLTN6TTE5IDVoM3YxaC0zek0yNiA1aDF2MWgtMXpNMyA2aDF2MWgtMXpNNyA2aDF2MWgtMXpNMjIgNmgxdjFoLTF6TTI2IDZoMXYxaC0xek0zIDdoMXYxaC0xek02IDdoMXYxaC0xek0yMyA3aDJ2MWgtMnpNMjYgN2gxdjFoLTF6TTMgOGgzdjFoLTN6TTI1IDhoMnYxaC0yek00IDloMXYxaC0xek0yNiA5aDF2MWgtMXpNMyAxMGgxdjFoLTF6TTI3IDEwaDF2MWgtMXpNMyAxMWgxdjFoLTF6TTI3IDExaDF2MWgtMXpNMiAxMmgxdjFoLTF6TTI3IDEyaDF2MWgtMXpNMiAxM2gxdjFoLTF6TTI3IDEzaDF2MWgtMXpNMiAxNGgxdjFoLTF6TTI3IDE0aDF2MWgtMXpNMiAxNWgxdjFoLTF6TTI3IDE1aDF2MWgtMXpNMiAxNmgxdjFoLTF6TTI3IDE2aDF2MWgtMXpNMyAxN2gxdjFoLTF6TTI3IDE3aDF2MWgtMXpNMyAxOGgxdjFoLTF6TTI3IDE4aDF2MWgtMXpNMyAxOWgxdjFoLTF6TTI3IDE5aDF2MWgtMXpNMyAyMGgxdjFoLTF6TTI3IDIwaDF2MWgtMXpNNCAyMWgxdjFoLTF6TTI2IDIxaDF2MWgtMXpNNCAyMmgxdjFoLTF6TTI2IDIyaDF2MWgtMXpNNSAyM2gydjFoLTJ6TTIzIDIzaDN2MWgtM3pNNyAyNGgzdjFoLTN6TTIwIDI0aDN2MWgtM3pNMTAgMjVoMXYxaC0xek0xOSAyNWgxdjFoLTF6TTEwIDI2aDF2MWgtMXpNMTkgMjZoMXYxaC0xek0xMCAyN2gxdjFoLTF6TTE5IDI3aDF2MWgtMXpNMTAgMjhoMXYxaC0xek0xOSAyOGgxdjFoLTF6TTEwIDI5aDF2MWgtMXpNMTkgMjloMXYxaC0xek0xMCAzMGgxdjFoLTF6TTE5IDMwaDJ2MWgtMnpNMTAgMzFoMXYxaC0xek0yMSAzMWgxdjFoLTF6TTExIDMyaDEwdjFoLTEweiIvPjxwYXRoIGZpbGw9IiNmNDliYmYiIGQ9Ik01IDFoM3YxaC0zek0yMiAxaDN2MWgtM3pNNSAyaDF2MWgtMXpNMjIgMmgxdjFoLTF6TTQgM2gxdjFoLTF6TTcgM2gxdjFoLTF6TTIyIDNoMXYxaC0xek0yNSAzaDF2MWgtMXpNNCA0aDF2MWgtMXpNNyA0aDF2MWgtMXpNMjIgNGgxdjFoLTF6TTI1IDRoMXYxaC0xek00IDVoMXYxaC0xek03IDVoMXYxaC0xek0yMiA1aDF2MWgtMXpNMjUgNWgxdjFoLTF6TTQgNmgxdjFoLTF6TTYgNmgxdjFoLTF6TTIzIDZoMXYxaC0xek0yNSA2aDF2MWgtMXpNNCA3aDJ2MWgtMnpNMjUgN2gxdjFoLTF6Ii8+PHBhdGggZmlsbD0iI2ZiY2ZlMSIgZD0iTTYgMmgydjFoLTJ6TTIzIDJoMnYxaC0yek01IDNoMnYxaC0yek0yMyAzaDJ2MWgtMnpNNSA0aDJ2MWgtMnpNMjMgNGgydjFoLTJ6TTUgNWgydjFoLTJ6TTIzIDVoMnYxaC0yek01IDZoMXYxaC0xek0yNCA2aDF2MWgtMXpNNSAxOGgzdjFoLTN6TTIzIDE4aDN2MWgtM3pNNSAxOWgzdjFoLTN6TTIzIDE5aDN2MWgtM3oiLz48cGF0aCBmaWxsPSIjZmZmZmZmIiBkPSJNMTMgNGg0djFoLTR6TTExIDVoMnYxaC0yek0xNyA1aDJ2MWgtMnpNOCA2aDV2MWgtNXpNMTcgNmg1djFoLTV6TTcgN2g3djFoLTd6TTE2IDdoN3YxaC03ek02IDhoMTl2MWgtMTl6TTUgOWgyMXYxaC0yMXpNNCAxMGgyM3YxaC0yM3pNNCAxMWgyM3YxaC0yM3pNMyAxMmgydjFoLTJ6TTExIDEyaDh2MWgtOHpNMjUgMTJoMnYxaC0yek0zIDEzaDJ2MWgtMnpNMTEgMTNoOHYxaC04ek0yNSAxM2gydjFoLTJ6TTMgMTRoM3YxaC0zek0xMSAxNGg4djFoLTh6TTI0IDE0aDN2MWgtM3pNMyAxNWg0djFoLTR6TTEwIDE1aDEwdjFoLTEwek0yMyAxNWg0djFoLTR6TTMgMTZoMjR2MWgtMjR6TTQgMTdoMTB2MWgtMTB6TTE4IDE3aDl2MWgtOXpNNCAxOGgxdjFoLTF6TTggMThoNHYxaC00ek0yMCAxOGgzdjFoLTN6TTI2IDE4aDF2MWgtMXpNNCAxOWgxdjFoLTF6TTggMTloNXYxaC01ek0xOSAxOWg0djFoLTR6TTI2IDE5aDF2MWgtMXpNNCAyMGgxMHYxaC0xMHpNMTggMjBoOXYxaC05ek01IDIxaDIxdjFoLTIxek01IDIyaDIxdjFoLTIxek03IDIzaDE2djFoLTE2ek0xMCAyNGgxMHYxaC0xMHpNMTEgMjVoOHYxaC04ek0xMSAyNmg4djFoLTh6TTExIDI3aDh2MWgtOHpNMTEgMjhoOHYxaC04ek0xMSAyOWg4djFoLTh6TTExIDMwaDh2MWgtOHpNMTEgMzFoMTB2MWgtMTB6Ii8+PHBhdGggZmlsbD0iI2U5ZGNjYiIgZD0iTTEzIDVoNHYxaC00ek0xMyA2aDR2MWgtNHpNMTQgN2gydjFoLTJ6Ii8+PHBhdGggZmlsbD0iIzE0MTQxNCIgZD0iTTUgMTJoNnYxaC02ek0xOSAxMmg2djFoLTZ6TTUgMTNoNnYxaC02ek0xOSAxM2g2djFoLTZ6TTYgMTRoNXYxaC01ek0xOSAxNGg1djFoLTV6TTcgMTVoM3YxaC0zek0yMCAxNWgzdjFoLTN6Ii8+PHBhdGggZmlsbD0iI2ZmOWVjNiIgZD0iTTE0IDE3aDR2MWgtNHpNMTQgMThoNHYxaC00eiIvPjxwYXRoIGZpbGw9IiNmZjdlYjAiIGQ9Ik0xMiAxOGgydjFoLTJ6TTE4IDE4aDJ2MWgtMnpNMTMgMTloNnYxaC02ek0xNCAyMGg0djFoLTR6Ii8+PHBhdGggZmlsbD0iI2M5OGEwMCIgZD0iTTIyIDI3aDN2MWgtM3pNMjEgMjhoMXYxaC0xek0yNSAyOGgxdjFoLTF6TTIxIDI5aDF2MWgtMXpNMjUgMjloMXYxaC0xek0yMSAzMGgxdjFoLTF6TTI1IDMwaDF2MWgtMXpNMjIgMzFoM3YxaC0zeiIvPjxwYXRoIGZpbGw9IiNmNWIzMDEiIGQ9Ik0yMiAyOGgxdjFoLTF6TTI0IDI4aDF2MWgtMXpNMjIgMjloM3YxaC0zek0yMiAzMGgzdjFoLTN6Ii8+PHBhdGggZmlsbD0iI2ZmZTA4YSIgZD0iTTIzIDI4aDF2MWgtMXoiLz48L3N2Zz4=",
+ wicked:"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMCAzMyIgc2hhcGUtcmVuZGVyaW5nPSJjcmlzcEVkZ2VzIj48cGF0aCBmaWxsPSIjMjExYjFiIiBkPSJNNSAwaDN2MWgtM3pNMjIgMGgzdjFoLTN6TTQgMWgxdjFoLTF6TTggMWgxdjFoLTF6TTIxIDFoMXYxaC0xek0yNSAxaDF2MWgtMXpNNCAyaDF2MWgtMXpNOCAyaDF2MWgtMXpNMTQgMmgydjFoLTJ6TTIxIDJoMXYxaC0xek0yNSAyaDF2MWgtMXpNMyAzaDF2MWgtMXpNOCAzaDF2MWgtMXpNMTMgM2g0djFoLTR6TTIxIDNoMXYxaC0xek0yNiAzaDF2MWgtMXpNMyA0aDF2MWgtMXpNOCA0aDF2MWgtMXpNMTEgNGgydjFoLTJ6TTE3IDRoMnYxaC0yek0yMSA0aDF2MWgtMXpNMjYgNGgxdjFoLTF6TTMgNWgxdjFoLTF6TTggNWgzdjFoLTN6TTE5IDVoM3YxaC0zek0yNiA1aDF2MWgtMXpNMyA2aDF2MWgtMXpNNyA2aDF2MWgtMXpNMjIgNmgxdjFoLTF6TTI2IDZoMXYxaC0xek0zIDdoMXYxaC0xek02IDdoMXYxaC0xek0yMyA3aDJ2MWgtMnpNMjYgN2gxdjFoLTF6TTMgOGgzdjFoLTN6TTI1IDhoMnYxaC0yek00IDloMXYxaC0xek0yNiA5aDF2MWgtMXpNMyAxMGgxdjFoLTF6TTI3IDEwaDF2MWgtMXpNMyAxMWgxdjFoLTF6TTI3IDExaDF2MWgtMXpNMiAxMmgxdjFoLTF6TTI3IDEyaDF2MWgtMXpNMiAxM2gxdjFoLTF6TTI3IDEzaDF2MWgtMXpNMiAxNGgxdjFoLTF6TTI3IDE0aDF2MWgtMXpNMiAxNWgxdjFoLTF6TTI3IDE1aDF2MWgtMXpNMiAxNmgxdjFoLTF6TTI3IDE2aDF2MWgtMXpNMyAxN2gxdjFoLTF6TTI3IDE3aDF2MWgtMXpNMyAxOGgxdjFoLTF6TTI3IDE4aDF2MWgtMXpNMyAxOWgxdjFoLTF6TTI3IDE5aDF2MWgtMXpNMyAyMGgxdjFoLTF6TTI3IDIwaDF2MWgtMXpNNCAyMWgxdjFoLTF6TTI2IDIxaDF2MWgtMXpNNCAyMmgxdjFoLTF6TTI2IDIyaDF2MWgtMXpNNSAyM2gydjFoLTJ6TTIzIDIzaDN2MWgtM3pNNyAyNGgzdjFoLTN6TTIwIDI0aDN2MWgtM3pNMTAgMjVoMXYxaC0xek0xOSAyNWgxdjFoLTF6TTEwIDI2aDF2MWgtMXpNMTkgMjZoMXYxaC0xek0xMCAyN2gxdjFoLTF6TTE5IDI3aDF2MWgtMXpNMTAgMjhoMXYxaC0xek0xOSAyOGgxdjFoLTF6TTEwIDI5aDF2MWgtMXpNMTkgMjloMXYxaC0xek0xMCAzMGgxdjFoLTF6TTE5IDMwaDJ2MWgtMnpNMTAgMzFoMXYxaC0xek0yMSAzMWgxdjFoLTF6TTExIDMyaDEwdjFoLTEweiIvPjxwYXRoIGZpbGw9IiNmNDliYmYiIGQ9Ik01IDFoM3YxaC0zek0yMiAxaDN2MWgtM3pNNSAyaDF2MWgtMXpNMjIgMmgxdjFoLTF6TTQgM2gxdjFoLTF6TTcgM2gxdjFoLTF6TTIyIDNoMXYxaC0xek0yNSAzaDF2MWgtMXpNNCA0aDF2MWgtMXpNNyA0aDF2MWgtMXpNMjIgNGgxdjFoLTF6TTI1IDRoMXYxaC0xek00IDVoMXYxaC0xek03IDVoMXYxaC0xek0yMiA1aDF2MWgtMXpNMjUgNWgxdjFoLTF6TTQgNmgxdjFoLTF6TTYgNmgxdjFoLTF6TTIzIDZoMXYxaC0xek0yNSA2aDF2MWgtMXpNNCA3aDJ2MWgtMnpNMjUgN2gxdjFoLTF6Ii8+PHBhdGggZmlsbD0iI2ZiY2ZlMSIgZD0iTTYgMmgydjFoLTJ6TTIzIDJoMnYxaC0yek01IDNoMnYxaC0yek0yMyAzaDJ2MWgtMnpNNSA0aDJ2MWgtMnpNMjMgNGgydjFoLTJ6TTUgNWgydjFoLTJ6TTIzIDVoMnYxaC0yek01IDZoMXYxaC0xek0yNCA2aDF2MWgtMXpNNSAxOGgzdjFoLTN6TTIzIDE4aDN2MWgtM3pNNSAxOWgzdjFoLTN6TTIzIDE5aDN2MWgtM3oiLz48cGF0aCBmaWxsPSIjZmZmZmZmIiBkPSJNMTMgNGg0djFoLTR6TTExIDVoMnYxaC0yek0xNyA1aDJ2MWgtMnpNOCA2aDV2MWgtNXpNMTcgNmg1djFoLTV6TTcgN2g3djFoLTd6TTE2IDdoN3YxaC03ek02IDhoMTl2MWgtMTl6TTUgOWgyMXYxaC0yMXpNNCAxMGgyM3YxaC0yM3pNNCAxMWgyM3YxaC0yM3pNMyAxMmgyNHYxaC0yNHpNMyAxM2gydjFoLTJ6TTcgMTNoMTZ2MWgtMTZ6TTI1IDEzaDJ2MWgtMnpNMyAxNGgydjFoLTJ6TTEwIDE0aDEwdjFoLTEwek0yNSAxNGgydjFoLTJ6TTMgMTVoM3YxaC0zek0xMSAxNWg4djFoLTh6TTI0IDE1aDN2MWgtM3pNMyAxNmg1djFoLTV6TTExIDE2aDh2MWgtOHpNMjIgMTZoNXYxaC01ek00IDE3aDEwdjFoLTEwek0xOCAxN2g5djFoLTl6TTQgMThoMXYxaC0xek04IDE4aDR2MWgtNHpNMjAgMThoM3YxaC0zek0yNiAxOGgxdjFoLTF6TTQgMTloMXYxaC0xek04IDE5aDV2MWgtNXpNMTkgMTloNHYxaC00ek0yNiAxOWgxdjFoLTF6TTQgMjBoMTB2MWgtMTB6TTE4IDIwaDl2MWgtOXpNNSAyMWgyMXYxaC0yMXpNNSAyMmgyMXYxaC0yMXpNNyAyM2gxNnYxaC0xNnpNMTAgMjRoMTB2MWgtMTB6TTExIDI1aDh2MWgtOHpNMTEgMjZoOHYxaC04ek0xMSAyN2g4djFoLTh6TTExIDI4aDh2MWgtOHpNMTEgMjloOHYxaC04ek0xMSAzMGg4djFoLTh6TTExIDMxaDEwdjFoLTEweiIvPjxwYXRoIGZpbGw9IiNlOWRjY2IiIGQ9Ik0xMyA1aDR2MWgtNHpNMTMgNmg0djFoLTR6TTE0IDdoMnYxaC0yeiIvPjxwYXRoIGZpbGw9IiMxNDE0MTQiIGQ9Ik01IDEzaDJ2MWgtMnpNMjMgMTNoMnYxaC0yek01IDE0aDV2MWgtNXpNMjAgMTRoNXYxaC01ek02IDE1aDV2MWgtNXpNMTkgMTVoNXYxaC01ek04IDE2aDN2MWgtM3pNMTkgMTZoM3YxaC0zeiIvPjxwYXRoIGZpbGw9IiNmZjllYzYiIGQ9Ik0xNCAxN2g0djFoLTR6TTE0IDE4aDR2MWgtNHoiLz48cGF0aCBmaWxsPSIjZmY3ZWIwIiBkPSJNMTIgMThoMnYxaC0yek0xOCAxOGgydjFoLTJ6TTEzIDE5aDZ2MWgtNnpNMTQgMjBoNHYxaC00eiIvPjxwYXRoIGZpbGw9IiNjOThhMDAiIGQ9Ik0yMiAyN2gzdjFoLTN6TTIxIDI4aDF2MWgtMXpNMjUgMjhoMXYxaC0xek0yMSAyOWgxdjFoLTF6TTI1IDI5aDF2MWgtMXpNMjEgMzBoMXYxaC0xek0yNSAzMGgxdjFoLTF6TTIyIDMxaDN2MWgtM3oiLz48cGF0aCBmaWxsPSIjZjViMzAxIiBkPSJNMjIgMjhoMXYxaC0xek0yNCAyOGgxdjFoLTF6TTIyIDI5aDN2MWgtM3pNMjIgMzBoM3YxaC0zeiIvPjxwYXRoIGZpbGw9IiNmZmUwOGEiIGQ9Ik0yMyAyOGgxdjFoLTF6Ii8+PC9zdmc+",
+}
+// ledger:start
+const rounds=[{"id":"S00131","word":"이해","han":"利害","meaning":"이득과 손해","example":"이해관계","sentence":"임대료를 놓고 건물주와 세입자의 이해가 엇갈렸다.","recall":"공원 조성을 두고 서로 @가 맞아 두 단체가 힘을 합쳤다.","accepted":[],"others":[],"near":"","links":[["이득","어떤 일로 얻은 이익"],["손해","돈이나 재산 등을 잃는 일"]]},{"id":"S00135","word":"기술","han":"記述","meaning":"보고 들은 사실을 말이나 글로 나타냄","example":"관찰 결과를 기술하다","sentence":"실험 일지에 색이 변한 과정을 순서대로 기술했다.","recall":"목격자는 사건 당시의 상황을 시간순으로 @했다.","accepted":[],"others":[],"near":"기록하다 · 관찰한 일을 적을 때","links":[]},{"id":"S00137","word":"명시","han":"明示","meaning":"조건이나 뜻을 분명히 밝혀 둠","example":"조건을 명시하다","sentence":"공고에 환불받을 수 있는 마지막 날을 명시했다.","recall":"계약서에는 수리비를 누가 낼지 @되어 있다.","accepted":[],"others":[],"near":"","links":[]},{"id":"S00115","word":"표면적","han":"表面積","meaning":"물체의 겉면 넓이를 모두 더한 값","example":"정육면체의 표면적","sentence":"각설탕을 반으로 잘라 두 조각을 떼어 놓으면 전체 표면적이 늘어난다.","recall":"한 변이 1cm인 정육면체의 @은 6cm²다.","accepted":[],"others":["겉넓이"],"near":"","links":[]},{"id":"S00197","word":"이해","han":"理解","meaning":"뜻이나 이치를 깨달아 앎","example":"원리를 이해하다","sentence":"직접 그려 보니 그림자가 길어지는 원리를 이해할 수 있었다.","recall":"선생님은 모두가 설명을 @했는지 물었다.","accepted":[],"others":[],"near":"","links":[]},{"id":"S00191","word":"베틀","han":"","meaning":"실을 엮어 천을 짜는 틀","example":"베틀에 실을 걸다","sentence":"할머니는 베를 짜려고 나무로 만든 베틀 앞에 앉았다.","recall":"다 짠 천을 걷어 내고 @에 새로 실을 걸었다.","accepted":[],"others":[],"near":"","links":[]},{"id":"S00193","word":"날줄","han":"","meaning":"천의 길이 방향으로 미리 팽팽하게 걸어 둔 실","example":"날줄을 팽팽히 당기다","sentence":"베틀에 날줄을 나란히 걸어 놓고 그 사이로 북을 보냈다.","recall":"천을 짜기 전에 세로로 걸어 둔 @ 하나가 끊어졌다.","accepted":["날실"],"others":["날실"],"near":"","links":[]},{"id":"S00192","word":"북","han":"","meaning":"씨실 꾸리를 담아 날실 사이로 건네는 도구","example":"북을 건네다","sentence":"실꾸리를 넣은 북을 왼손에서 오른손으로 건넸다.","recall":"날실 사이로 오가던 @ 속에 실이 다 떨어졌다.","accepted":[],"others":[],"near":"","links":[]},{"id":"S00194","word":"씨줄","han":"","meaning":"날줄 사이를 가로질러 엮이는 실","example":"씨줄을 가로로 넣다","sentence":"북이 한 번 건너가자 날줄 사이에 씨줄 한 올이 놓였다.","recall":"북 속 실꾸리에서 풀려 나온 @이 천의 폭을 가로질렀다.","accepted":["씨실"],"others":["씨실"],"near":"","links":[]}]
+const units=[{"key":"K101","title":"나무에서 갯바위까지","items":[{"id":"D63525-1","head":"소나무","word":"소나무","han":"","scope":"일반","near":"","links":[],"others":[],"accepted":[],"meaning":"바늘잎이 달리고 겨울에도 푸른 나무","sentence":"눈 덮인 산에 소나무만 푸르다.","recall":"솔방울이 달린 @ 아래서 쉬었다.","example":"","unit":"K101"},{"id":"D44205-1","head":"담쟁이덩굴","word":"담쟁이덩굴","han":"","scope":"일반","near":"","links":[],"others":[],"accepted":[],"meaning":"담이나 벽을 타고 오르는 덩굴식물","sentence":"담쟁이덩굴이 학교 담을 뒤덮었다.","recall":"벽을 타고 오른 @ 잎이 붉게 물들었다.","example":"","unit":"K101"},{"id":"D46660-1","head":"도토리","word":"도토리","han":"","scope":"일반","near":"","links":[],"others":[],"accepted":[],"meaning":"참나무 종류에 열리는 단단한 열매","sentence":"다람쥐가 도토리를 땅에 묻었다.","recall":"가을에 주운 @로 묵을 쑤었다.","example":"","unit":"K101"},{"id":"D78303-1","head":"참깨","word":"참깨","han":"","scope":"일반","near":"","links":[],"others":[],"accepted":[],"meaning":"기름을 짜거나 양념으로 쓰는 작은 씨","sentence":"볶은 참깨를 주먹밥에 묻혔다.","recall":"@를 짜서 참기름을 얻는다.","example":"","unit":"K101"},{"id":"D15737-1","head":"개미","word":"개미","han":"","scope":"일반","near":"","links":[],"others":[],"accepted":[],"meaning":"허리가 잘록하고 무리 지어 사는 곤충","sentence":"개미 떼가 빵 조각를 나른다.","recall":"@가 제 몸보다 큰 먹이를 옮겼다.","example":"","unit":"K101"},{"id":"D36588-1","head":"꿀벌","word":"꿀벌","han":"","scope":"일반","near":"","links":[],"others":[],"accepted":[],"meaning":"꽃에서 꿀과 꽃가루를 모으는 벌","sentence":"꿀벌이 꽃에서 꽃으로 옮겨 다닌다.","recall":"양봉 농가는 벌통에서 @을 기른다.","example":"","unit":"K101"},{"id":"D44160-1","head":"달팽이","word":"달팽이","han":"","scope":"일반","near":"","links":[],"others":[],"accepted":[],"meaning":"등에 나선 모양의 껍데기를 진 동물","sentence":"달팽이가 젖은 잎 위를 기어간다.","recall":"더듬이를 건드리자 @가 몸을 움츠렸다.","example":"","unit":"K101"},{"id":"D55523-1","head":"메뚜기","word":"메뚜기","han":"","scope":"일반","near":"","links":[],"others":[],"accepted":[],"meaning":"긴 뒷다리로 멀리 뛰는 곤충","sentence":"풀숲에서 메뚜기 한 마리가 튀어 올랐다.","recall":"@ 떼가 몰려와 벼 잎을 갉아 먹었다.","example":"","unit":"K101"},{"id":"D87571-1","head":"홍합","word":"홍합","han":"紅蛤","scope":"일반","near":"","links":[],"others":[],"accepted":[],"meaning":"검고 길쭉한 껍데기가 두 쪽인 조개","sentence":"바위에 홍합이 다닥다닥 붙어 있다.","recall":"@을 넣고 끓이니 국물이 시원하다.","example":"","unit":"K101"},{"id":"D23359-1","head":"고둥","word":"고둥","han":"","scope":"일반","near":"","links":[],"others":[],"accepted":[],"meaning":"나선 모양의 단단한 껍데기가 있는 물속 동물","sentence":"바위에 붙은 고둥이 천천히 움직였다.","recall":"빈 @ 껍데기를 귀에 대 보았다.","example":"","unit":"K101"}]},{"key":"K102","title":"바다 동물과 병","items":[{"id":"D60292-1","head":"불가사리","word":"불가사리","han":"","scope":"일반","near":"","links":[],"others":[],"accepted":[],"meaning":"별 모양으로 팔이 뻗은 바다 동물","sentence":"바위에 별 모양의 불가사리가 붙어 있다.","recall":"수족관 유리에 붙은 @의 발이 보인다.","example":"","unit":"K102"},{"id":"D63367-1","head":"새우","word":"새우","han":"","scope":"일반","near":"","links":[],"others":[],"accepted":[],"meaning":"긴 수염이 있고 등이 굽은 갑각류","sentence":"새우가 꼬리를 튕겨 뒤로 움직인다.","recall":"수염이 긴 @를 그물로 건져 올렸다.","example":"","unit":"K102"},{"id":"D14812-1","head":"갈치","word":"갈치","han":"","scope":"일반","near":"","links":[],"others":[],"accepted":[],"meaning":"칼날처럼 길고 납작한 은빛 바닷물고기","sentence":"낚싯줄 끝에 은빛 갈치가 번쩍였다.","recall":"어머니가 긴 @를 토막 내어 구웠다.","example":"","unit":"K102"},{"id":"D23423-1","head":"고래","word":"고래","han":"","scope":"일반","near":"","links":[],"others":[],"accepted":[],"meaning":"물속에 살며 허파로 숨 쉬는 포유류","sentence":"숨을 쉬려고 고래가 수면 위로 올라왔다.","recall":"@가 꼬리를 들어 올리고 깊이 잠수했다.","example":"","unit":"K102"},{"id":"D67456-1","head":"오징어","word":"오징어","han":"","scope":"일반","near":"","links":[],"others":[],"accepted":[],"meaning":"길쭉한 몸에 팔 여덟 개와 긴 촉수 두 개가 있는 바다 동물","sentence":"오징어가 긴 촉수로 먹이를 낚아챘다.","recall":"어선이 환한 불을 켜고 @를 잡았다.","example":"","unit":"K102"},{"id":"D57091-1","head":"문어","word":"문어","han":"文魚","scope":"일반","near":"","links":[],"others":[],"accepted":[],"meaning":"둥근 몸에 빨판이 달린 팔이 여덟 개인 바다 동물","sentence":"문어가 긴 팔로 바위를 휘감았다.","recall":"바위틈에 숨은 @가 먹물을 뿜었다.","example":"","unit":"K102"},{"id":"D56311-1","head":"물병","word":"물병","han":"","scope":"일반","near":"","links":[],"others":[],"accepted":[],"meaning":"마실 물을 담는 병","sentence":"등산 가방에 물병을 챙겼다.","recall":"목이 말라 @의 물을 단숨에 마셨다.","example":"","unit":"K102"},{"id":"D70464-1","head":"유리병","word":"유리병","han":"琉璃甁","scope":"일반","near":"","links":[],"others":[],"accepted":[],"meaning":"유리로 만든 병","sentence":"투명한 유리병에 꽃을 꽂았다.","recall":"바닥에 떨어진 @이 산산이 깨졌다.","example":"","unit":"K102"},{"id":"D81968-1","head":"페트병","word":"페트병","han":"","scope":"일반","near":"","links":[],"others":[],"accepted":[],"meaning":"페트라는 가벼운 플라스틱으로 만든 병","sentence":"빈 페트병을 눌러 납작하게 만들었다.","recall":"생수를 마신 뒤 @의 비닐 상표를 뗐다.","example":"","unit":"K102"},{"id":"D59439-1","head":"보온병","word":"보온병","han":"保溫甁","scope":"일반","near":"","links":[],"others":[],"accepted":[],"meaning":"음료의 온도가 오래 유지되도록 만든 병","sentence":"보온병에 담은 차가 아직도 따뜻하다.","recall":"겨울 산행을 앞두고 @에 뜨거운 물을 담았다.","example":"","unit":"K102"}]},{"key":"K103","title":"도구와 살림살이","items":[{"id":"D17937-1","head":"나사","word":"나사","han":"螺絲","scope":"일반","near":"","links":[],"others":[],"accepted":[],"meaning":"나선 모양의 홈을 따라 돌려서 조이는 부품","sentence":"안경테의 나사가 헐거워졌다.","recall":"드라이버로 @를 돌려 뚜껑을 열었다.","example":"","unit":"K103"},{"id":"D51285-1","head":"망치","word":"망치","han":"","scope":"일반","near":"","links":[],"others":[],"accepted":[],"meaning":"못을 박거나 물건을 두드리는 연장","sentence":"망치로 벽에 못을 박았다.","recall":"못이 휘어져 @ 뒤쪽으로 뽑았다.","example":"","unit":"K103"},{"id":"D47778-1","head":"도끼","word":"도끼","han":"","scope":"일반","near":"","links":[],"others":[],"accepted":[],"meaning":"두꺼운 쇠날로 나무를 찍거나 패는 연장","sentence":"나무꾼이 도끼로 장작을 팼다.","recall":"통나무에 박힌 @의 자루를 잡아당겼다.","example":"","unit":"K103"},{"id":"D63755-1","head":"쇠스랑","word":"쇠스랑","han":"","scope":"일반","near":"","links":[],"others":[],"accepted":[],"meaning":"끝이 여러 갈래로 갈라진 쇠로 된 농기구","sentence":"농부가 쇠스랑으로 흙덩이를 부쉈다.","recall":"@의 갈라진 날에 풀뿌리가 걸렸다.","example":"","unit":"K103"},{"id":"D38604-1","head":"국자","word":"국자","han":"","scope":"일반","near":"","links":[],"others":[],"accepted":[],"meaning":"국물을 뜨는 데 쓰는 자루가 긴 도구","sentence":"냄비에서 국자로 국을 떴다.","recall":"긴 @로 냄비 바닥을 저었다.","example":"","unit":"K103"},{"id":"D64040-1","head":"소쿠리","word":"소쿠리","han":"","scope":"일반","near":"","links":[],"others":[],"accepted":[],"meaning":"대나무 등을 엮어 만든 얕은 바구니","sentence":"소쿠리에 삶은 국수를 건져 놓았다.","recall":"채소를 씻어 @에 담고 물기를 뺐다.","example":"","unit":"K103"},{"id":"D77752-1","head":"짚신","word":"짚신","han":"","scope":"일반","near":"","links":[],"others":[],"accepted":[],"meaning":"볏짚을 꼬아 만든 신","sentence":"나그네가 해진 짚신을 벗었다.","recall":"겨울이면 할아버지는 볏짚으로 @을 삼았다.","example":"","unit":"K103"},{"id":"D58635-1","head":"벼루","word":"벼루","han":"","scope":"일반","near":"","links":[],"others":[],"accepted":[],"meaning":"먹을 갈아 먹물을 만드는 도구","sentence":"선비가 벼루에 물을 붓고 먹을 갈았다.","recall":"붓을 들어 @에 고인 먹물을 찍었다.","example":"","unit":"K103"},{"id":"D15922-1","head":"망원경","word":"망원경","han":"望遠鏡","scope":"일반","near":"","links":[],"others":[],"accepted":[],"meaning":"멀리 있는 것을 크게 보는 기구","sentence":"망원경으로 달의 표면을 살폈다.","recall":"전망대의 @으로 먼 섬을 보았다.","example":"","unit":"K103"},{"id":"D87161-1","head":"현미경","word":"현미경","han":"顯微鏡","scope":"일반","near":"","links":[],"others":[],"accepted":[],"meaning":"아주 작은 것을 크게 보는 기구","sentence":"현미경으로 양파 세포를 관찰했다.","recall":"물 한 방울을 @으로 보니 작은 생물이 움직였다.","example":"","unit":"K103"}]},{"key":"K104","title":"눈으로 보는 동작","items":[{"id":"D48607-1","head":"돋보기","word":"돋보기","han":"","scope":"일반","near":"","links":[],"others":[],"accepted":[],"meaning":"작은 글씨를 크게 보려고 쓰는 안경","sentence":"할머니가 돋보기를 쓰고 약 봉지를 읽었다.","recall":"책을 다 읽은 할아버지가 코에 걸친 @를 벗었다.","example":"","unit":"K104"},{"id":"D73834-2","head":"자석","word":"자석","han":"磁石","scope":"일반","near":"","links":[],"others":[],"accepted":[],"meaning":"철 등을 끌어당기는 물체","sentence":"자석에 쇠못이 달라붙었다.","recall":"두 @의 같은 극을 마주 대면 서로 밀어낸다.","example":"","unit":"K104"},{"id":"D38408-1","head":"까치발","word":"까치발","han":"","scope":"일반","near":"","links":[],"others":[],"accepted":[],"meaning":"발뒤꿈치를 들고 발끝으로 서는 자세","sentence":"아이가 까치발로 담 너머를 보았다.","recall":"맨 위 칸에 손이 닿지 않아 @을 들었다.","example":"","unit":"K104"},{"id":"D77988-2","head":"쪼그리다","word":"쪼그리","han":"","scope":"일반","near":"","links":[],"others":[],"accepted":[],"meaning":"팔다리를 굽혀 몸을 작게 움츠리다","sentence":"화단 앞에 몸을 쪼그리고 앉았다.","recall":"아이가 무릎을 @고 개미를 들여다봤다.","example":"","unit":"K104"},{"id":"D50924-1","head":"뒷짐","word":"뒷짐","han":"","scope":"일반","near":"","links":[],"others":[],"accepted":[],"meaning":"두 손을 허리 뒤에서 마주 잡은 자세","sentence":"할아버지는 뒷짐을 지고 걸었다.","recall":"선생님은 두 손으로 @을 진 채 창밖을 보셨다.","example":"","unit":"K104"},{"id":"D82831-1","head":"팔짱","word":"팔짱","han":"","scope":"일반","near":"","links":[],"others":[],"accepted":[],"meaning":"두 팔을 가슴 앞에서 서로 엇낀 자세","sentence":"그는 팔짱을 끼고 벽에 기댔다.","recall":"가슴 앞에 끼고 있던 @을 풀었다.","example":"","unit":"K104"},{"id":"D61385-1","head":"돌아보다","word":"돌아보","han":"","scope":"일반","near":"","links":[],"others":[],"accepted":[],"meaning":"고개를 돌려 뒤를 보다","sentence":"누가 불러서 뒤를 돌아보았다.","recall":"이름을 부르자 아이가 어깨 너머로 @았다.","example":"","unit":"K104"},{"id":"D28767-1","head":"가리다","word":"가리","han":"","scope":"일반","near":"","links":[],"others":[],"accepted":[],"meaning":"앞을 막아 보이지 않게 하다","sentence":"술래가 눈을 가리고 열까지 셌다.","recall":"커튼으로 창을 @자 방이 어두워졌다.","example":"","unit":"K104"},{"id":"D38017-1","head":"기지개","word":"기지개","han":"","scope":"일반","near":"","links":[],"others":[],"accepted":[],"meaning":"몸을 쭉 펴고 팔다리를 뻗는 동작","sentence":"잠에서 깨어 기지개를 켰다.","recall":"오래 앉아 있던 학생이 두 팔을 뻗어 @를 켰다.","example":"","unit":"K104"},{"id":"D32494-1","head":"기대다","word":"기대","han":"","scope":"일반","near":"","links":[],"others":[],"accepted":[],"meaning":"다른 것에 몸이나 물건을 받치다","sentence":"벽에 등을 기대고 잠시 쉬었다.","recall":"졸음이 쏟아져 친구 어깨에 머리를 @었다.","example":"","unit":"K104"}]},{"key":"K105","title":"방향과 각도","items":[{"id":"D15196-1","head":"뛰어넘다","word":"뛰어넘","han":"","scope":"일반","near":"","links":[],"others":[],"accepted":[],"meaning":"몸을 솟구쳐 장애물 너머로 가다","sentence":"아이가 웅덩이를 단숨에 뛰어넘었다.","recall":"달려오던 선수가 허들을 가볍게 @었다.","example":"","unit":"K105"},{"id":"D85915-1","head":"내밀다","word":"내밀","han":"","scope":"일반","near":"","links":[],"others":[],"accepted":[],"meaning":"몸이나 물건의 일부를 밖으로 뻗다","sentence":"아이가 문틈으로 얼굴을 내밀었다.","recall":"창밖으로 손을 @어 빗방울을 받았다.","example":"","unit":"K105"},{"id":"D64372-1","head":"내려다보다","word":"내려다보","han":"","scope":"일반","near":"","links":[],"others":[],"accepted":[],"meaning":"높은 곳에서 아래쪽을 보다","sentence":"난간에서 거리를 내려다보았다.","recall":"산꼭대기에서 마을을 @니 집들이 작아 보였다.","example":"","unit":"K105"},{"id":"D38031-1","head":"끌어안다","word":"끌어안","han":"","scope":"일반","near":"","links":[],"others":[],"accepted":[],"meaning":"상대를 자기 쪽으로 당겨 품에 안다","sentence":"두 자매가 서로를 꼭 끌어안았다.","recall":"아이는 보고 싶던 엄마를 와락 @았다.","example":"","unit":"K105"},{"id":"D16302-1","head":"나란히","word":"나란히","han":"","scope":"일반","near":"","links":[],"others":[],"accepted":[],"meaning":"줄이 고르고 가지런하게","sentence":"현관에 신발 세 켤레를 나란히 놓았다.","recall":"선수들이 출발선에 @ 섰다.","example":"","unit":"K105"},{"id":"D60660-1","head":"비스듬히","word":"비스듬히","han":"","scope":"일반","near":"","links":[],"others":[],"accepted":[],"meaning":"한쪽으로 조금 기울게","sentence":"책 한 권이 옆으로 비스듬히 기울었다.","recall":"우산을 벽에 @ 기대어 두었다.","example":"","unit":"K105"},{"id":"D91824-1","head":"가로","word":"가로","han":"","scope":"일반","near":"","links":[],"others":[],"accepted":[],"meaning":"왼쪽에서 오른쪽으로, 또는 그 반대로","sentence":"종이 한가운데 선을 가로 그었다.","recall":"글자 아래에 밑줄을 @ 길게 그었다.","example":"","unit":"K105"},{"id":"D64377-1","head":"세로","word":"세로","han":"","scope":"일반","near":"","links":[],"others":[],"accepted":[],"meaning":"위아래 방향으로 길게","sentence":"옛 책에는 글씨를 세로 썼다.","recall":"종이를 위에서 아래로 @ 길게 잘랐다.","example":"","unit":"K105"},{"id":"D83449-1","head":"직각","word":"직각","han":"直角","scope":"일반","near":"","links":[],"others":[],"accepted":[],"meaning":"90도인 각","sentence":"공책의 네 모서리는 모두 직각이다.","recall":"시계가 세 시를 가리키면 두 바늘이 @을 이룬다.","example":"가로선과 세로선이 만나는 모서리를 봐.","unit":"K105"},{"id":"D83075-2","head":"평행","word":"평행","han":"平行","scope":"일반","near":"","links":[],"others":[],"accepted":[],"meaning":"한 평면에서 두 직선이 아무리 뻗어도 만나지 않음","sentence":"공책의 가로줄들은 서로 평행을 이룬다.","recall":"직사각형의 마주 보는 두 변은 서로 @이다.","example":"두 선 사이의 거리가 줄곧 같아.","unit":"K105"}]},{"key":"K106","title":"표와 숫자 읽기","items":[{"id":"S00011","word":"행","han":"行","meaning":"표에서 가로로 이어진 한 줄","example":"2교시 수업을 요일별로 읽어 봐.","sentence":"시간표에서 2교시 행을 찾았다.","recall":"표의 맨 위 @에 요일을 적었다.","accepted":[],"others":[],"near":"","links":[],"head":"행","scope":"일반","unit":"K106"},{"id":"S00012","word":"열","han":"列","meaning":"표에서 세로로 이어진 한 줄","example":"화요일 수업을 위에서 아래로 읽어 봐.","sentence":"시간표에서 화요일 열을 찾았다.","recall":"표의 첫 @에 이름을 세로로 적었다.","accepted":[],"others":[],"near":"","links":[],"head":"열","scope":"일반","unit":"K106"},{"id":"S00068","word":"산술평균","han":"","meaning":"모든 값을 더해 값의 개수로 나눈 수","example":"다섯 명이 읽은 책은 모두 20권. 한 명당 4권꼴이야.","sentence":"다섯 명이 읽은 책 수의 산술평균을 구했다.","recall":"세 번의 점수를 모두 더해 3으로 나누면 @이 나온다.","accepted":[],"others":[],"near":"","links":[],"head":"산술평균","scope":"일반","unit":"K106"},{"id":"S00128","word":"중앙값","han":"中央값","meaning":"크기순으로 놓은 가운데 값. 짝수 개면 가운데 두 값의 평균","example":"세 번째 사람이 읽은 3권이 한가운데야.","sentence":"다섯 명의 독서량을 크기순으로 적어 중앙값을 찾았다.","recall":"1, 4, 9 중 한가운데 있는 4가 @이다.","accepted":[],"others":[],"near":"","links":[],"head":"중앙값","scope":"일반","unit":"K106"},{"id":"S00245","word":"최빈값","han":"最頻값","meaning":"가장 많이 나타나는 값","example":"1권만 두 번 나왔어.","sentence":"다섯 명의 독서량에서 최빈값을 찾았다.","recall":"신발 치수 중 250이 가장 많다면 @은 250이다.","accepted":[],"others":[],"near":"","links":[],"head":"최빈값","scope":"일반","unit":"K106"},{"id":"S00241","word":"비율","han":"比率","meaning":"비교하는 양을 기준이 되는 양으로 나눈 값","example":"20명 중 5명이 안경을 써. 5 ÷ 20 = 25%.","sentence":"우리 반에서 안경을 쓴 학생의 비율은 얼마일까?","recall":"열 명 중 세 명이 걸어오므로 걸어서 오는 학생의 @은 30%다.","accepted":[],"others":[],"near":"","links":[],"head":"비율","scope":"일반","unit":"K106"},{"id":"S00243","word":"모집단","han":"母集團","meaning":"조사로 알아보려는 대상 전체","example":"다섯 명에게만 물어도 알고 싶은 건 반 전체의 독서량이야.","sentence":"우리 반의 독서량을 조사할 때 모집단은 누구일까?","recall":"시민 전체의 의견을 알고 싶다면 그 도시의 모든 시민이 @이다.","accepted":[],"others":[],"near":"","links":[],"head":"모집단","scope":"일반","unit":"K106"},{"id":"S00244","word":"표본","han":"標本","meaning":"전체를 알아보려고 뽑은 일부","example":"반 전체의 독서량을 알아보려고 다섯 명에게 물었어.","sentence":"우리 반에서 표본으로 다섯 명을 뽑았다.","recall":"연구팀은 전국의 가구 중 천 가구를 @으로 뽑았다.","accepted":[],"others":[],"near":"","links":[],"head":"표본","scope":"일반","unit":"K106"},{"id":"S00126","word":"퍼센트포인트","han":"%p","meaning":"두 백분율의 차이를 나타내는 단위","example":"20%에서 25%로 올랐으니 차이는 5%p야.","sentence":"찬성률은 몇 퍼센트포인트 올랐을까?","recall":"참여율이 60%에서 62%가 되면 2@ 오른 것이다.","accepted":[],"others":[],"near":"","links":[],"head":"퍼센트포인트","scope":"일반","unit":"K106"},{"id":"S00069","word":"하한","han":"","meaning":"허용하거나 정해 놓은 범위의 아래쪽 경계","example":"만 15세부터 지원할 수 있어. 만 15세도 포함돼.","sentence":"지원할 수 있는 나이의 하한은 만 15세다.","recall":"최소 주문 금액이 만 원이면 만 원이 주문 금액의 @이다.","accepted":[],"others":[],"near":"","links":[],"head":"하한","scope":"일반","unit":"K106"}]},{"key":"K107","title":"근거와 판단","items":[{"id":"S00047","word":"전제","han":"","meaning":"결론을 이끌어 내는 출발점이 되는 판단","example":"‘모든 새는 난다’고 보고 펭귄도 날 거라 짐작했어. 첫 판단이 틀렸지.","sentence":"그 주장은 잘못된 전제에서 출발했다.","recall":"두 사람이 출발점으로 삼은 @이 달라 서로 다른 답을 냈다.","accepted":[],"others":[],"near":"","links":[["결론","근거를 바탕으로 이끌어 낸 판단"]],"head":"전제","scope":"일반","unit":"K107"},{"id":"S00048","word":"결론","han":"","meaning":"근거를 바탕으로 이끌어 낸 판단","example":"세 번 모두 물이 샜어. 그래서 이 컵은 물을 담기에 부적합하다고 봤어.","sentence":"실험 결과를 보고 결론을 내렸다.","recall":"조사 자료가 부족해 아직 @을 내릴 수 없다.","accepted":[],"others":[],"near":"","links":[],"head":"결론","scope":"일반","unit":"K107"},{"id":"S00049","word":"반례","han":"","meaning":"어떤 주장이 늘 맞지는 않음을 보여 주는 예","example":"‘모든 새는 난다’고? 펭귄은 새지만 못 날아.","sentence":"단 하나의 반례로도 주장이 무너졌다.","recall":"‘모든 소수는 홀수다’라는 주장에 2는 @다.","accepted":[],"others":[],"near":"","links":[],"head":"반례","scope":"일반","unit":"K107"},{"id":"S00050","word":"모순","han":"","meaning":"같은 조건에서 두 판단이 함께 참일 수 없는 관계","example":"한 사람은 그때 방이 비었다고 했고, 다른 사람은 방에 누가 있었다고 했어.","sentence":"두 증언은 서로 모순된다.","recall":"한 수가 짝수이면서 홀수라는 말은 @이다.","accepted":[],"others":[],"near":"","links":[],"head":"모순","scope":"일반","unit":"K107"},{"id":"S00211","word":"추론","han":"推論","meaning":"아는 사실을 근거로 새 판단을 이끌어 냄","example":"눈 위에 고양이 발자국이 있네. 눈이 온 뒤에 고양이가 지나갔나 봐.","sentence":"발자국을 보고 범인의 이동 경로를 추론했다.","recall":"독자는 편지의 날짜를 보고 두 사건의 순서를 @했다.","accepted":[],"others":[],"near":"","links":[],"head":"추론","scope":"일반","unit":"K107"},{"id":"S00212","word":"연역","han":"演繹","meaning":"전제가 참이면 결론도 반드시 참이 되는 방식으로 추론함","example":"모든 포유류는 허파로 숨 쉬어. 고래는 포유류야. 그러니 고래도 허파로 숨 쉬어.","sentence":"이 논증은 연역의 형식을 갖췄다.","recall":"모든 짝수의 성질을 12에 적용한 것은 @의 예다.","accepted":[],"others":[],"near":"","links":[["전제","결론을 이끌어 내는 출발점이 되는 판단"],["결론","근거를 바탕으로 이끌어 낸 판단"]],"head":"연역","scope":"일반","unit":"K107"},{"id":"S00213","word":"귀납","han":"歸納","meaning":"여러 사례에서 일반적인 결론을 이끌어 냄","example":"철도 구리도 알루미늄도 가열하니 늘어났어. 금속은 대체로 그렇겠네.","sentence":"여러 관찰에서 규칙을 찾는 것이 귀납이다.","recall":"수많은 관찰을 모아 일반 법칙을 세우는 데 @을 썼다.","accepted":[],"others":[],"near":"","links":[["결론","근거를 바탕으로 이끌어 낸 판단"]],"head":"귀납","scope":"일반","unit":"K107"},{"id":"S00214","word":"유추","han":"類推","meaning":"어떤 점이 비슷해서 다른 점도 비슷하리라 짐작함","example":"두 행성의 크기와 온도가 닮았어. 한쪽에 물이 있으니 다른 쪽에도 있을지 몰라.","sentence":"지구와 닮은 행성의 환경을 유추했다.","recall":"처음 보는 기계의 쓰임을 비슷한 도구에 빗대어 @했다.","accepted":[],"others":[],"near":"","links":[],"head":"유추","scope":"일반","unit":"K107"},{"id":"S00215","word":"가설","han":"假說","meaning":"검증하려고 임시로 세운 설명","example":"두 화분 중 그늘에 둔 것만 잎이 누렇네. 빛이 부족해서일까?","sentence":"잎이 누렇게 변한 이유에 대해 가설을 세웠다.","recall":"연구자는 실험 결과가 처음 세운 @과 달라 놀랐다.","accepted":[],"others":[],"near":"","links":[["검증","사실이나 주장이 맞는지 근거로 확인함"]],"head":"가설","scope":"일반","unit":"K107"},{"id":"S00216","word":"검증","han":"檢證","meaning":"사실이나 주장이 맞는지 근거로 확인함","example":"빛이 부족하면 잎이 누레질까? 다른 조건은 같게 두고 빛의 양만 바꿔 봤어.","sentence":"실험으로 가설을 검증했다.","recall":"제보가 사실인지 확인하려면 자료를 대조하는 @이 필요하다.","accepted":[],"others":[],"near":"","links":[],"head":"검증","scope":"일반","unit":"K107"}]},{"key":"K108","title":"선택과 결과","items":[{"id":"S00038","word":"기회비용","han":"","meaning":"선택하면서 포기한 최선의 대안이 지닌 가치","example":"공짜 영화를 보느라 시급 만 원짜리 일을 두 시간 포기했다면? 놓친 2만 원도 비용이야.","sentence":"영화를 보는 데 드는 기회비용을 따져 봤다.","recall":"일을 쉬고 여행을 떠날 때 포기한 일당도 @에 들어간다.","accepted":[],"others":[],"near":"","links":[],"head":"기회비용","scope":"일반","unit":"K108"},{"id":"S00039","word":"매몰비용","han":"","meaning":"이미 써서 어떤 선택을 해도 되찾을 수 없는 비용","example":"환불도 양도도 못 하는 표를 샀어. 지금 나가도 끝까지 봐도 표 값은 못 돌려받아.","sentence":"영화표 값은 이미 매몰비용이 됐다.","recall":"돌려받을 수 없는 가입비는 그만두더라도 @으로 남는다.","accepted":[],"others":[],"near":"","links":[],"head":"매몰비용","scope":"일반","unit":"K108"},{"id":"S00253","word":"희소성","han":"稀少性","meaning":"원하는 양에 비해 쓸 수 있는 자원이 모자란 성질","example":"공연을 보고 싶은 사람은 백 명인데 자리는 열 개뿐이야.","sentence":"가뭄이 이어지자 물의 희소성이 커졌다.","recall":"돈과 시간의 @ 때문에 선택이 필요하다.","accepted":[],"others":[],"near":"","links":[],"head":"희소성","scope":"일반","unit":"K108"},{"id":"S00254","word":"유인","han":"誘因","meaning":"어떤 선택을 하도록 이끄는 요인","example":"내 컵을 가져오면 500원을 깎아 준대. 내일부터 챙겨야지.","sentence":"할인은 손님이 다시 찾을 유인이 된다.","recall":"반납할 때 돌려주는 보증금은 빈 병을 가져올 @이 된다.","accepted":[],"others":[],"near":"","links":[],"head":"유인","scope":"일반","unit":"K108"},{"id":"S00255","word":"대체재","han":"代替財","meaning":"한쪽 대신 다른 쪽을 쓸 수 있는 재화","example":"같은 곳에 가는데 버스 요금이 오르면 지하철을 타면 돼.","sentence":"버스와 지하철은 때로 대체재가 된다.","recall":"버터가 비싸지자 빵집은 @인 마가린을 더 샀다.","accepted":[],"others":[],"near":"","links":[["재화","사람의 필요를 채우며 경제적 가치를 갖는 물건이나 자원"]],"head":"대체재","scope":"일반","unit":"K108"},{"id":"S00256","word":"보완재","han":"補完財","meaning":"함께 쓸 때 서로의 쓰임을 높여 주는 재화","example":"프린터가 싸져서 더 많이 팔리면 거기에 맞는 잉크도 더 팔릴 수 있어.","sentence":"프린터와 전용 잉크는 보완재다.","recall":"게임기와 그 기기용 게임은 서로 @다.","accepted":[],"others":[],"near":"","links":[["재화","사람의 필요를 채우며 경제적 가치를 갖는 물건이나 자원"]],"head":"보완재","scope":"일반","unit":"K108"},{"id":"S00257","word":"이윤","han":"利潤","meaning":"총수입에서 총비용을 뺀 몫","example":"빵을 10만 원어치 팔고 모든 비용으로 7만 원을 썼어. 3만 원이 남아.","sentence":"가게의 매출은 늘었지만 이윤은 줄었다.","recall":"판매 수입과 비용이 같아 @이 남지 않았다.","accepted":[],"others":[],"near":"","links":[],"head":"이윤","scope":"일반","unit":"K108"},{"id":"S00236","word":"상쇄","han":"相殺","meaning":"반대되는 효과가 맞물려 줄거나 사라짐","example":"물건값이 천 원 내렸는데 배송비가 천 원 올랐어. 낼 돈은 같아.","sentence":"할인 효과가 배송비 인상으로 상쇄됐다.","recall":"수입이 늘었지만 지출도 늘어 두 효과가 서로 @됐다.","accepted":[],"others":[],"near":"","links":[],"head":"상쇄","scope":"일반","unit":"K108"},{"id":"S00248","word":"상관관계","han":"相關關係","meaning":"두 값이 서로 관련을 맺고 변하는 관계","example":"더운 날엔 아이스크림도 선풍기도 잘 팔려. 둘 다 더위 때문일 수 있어.","sentence":"기온과 빙과 판매량의 상관관계을 살폈다.","recall":"한쪽이 클수록 다른 쪽이 작아지는 것도 @다.","accepted":[],"others":[],"near":"","links":[],"head":"상관관계","scope":"일반","unit":"K108"},{"id":"S00249","word":"인과관계","han":"因果關係","meaning":"한쪽이 원인이 되어 다른 쪽에 결과가 생기는 관계","example":"물이 새서 전선이 젖었고, 그 때문에 차단기가 내려가 전기가 끊겼어.","sentence":"조사팀은 누수와 정전의 인과관계을 밝혔다.","recall":"두 현상이 함께 나타난다고 해서 늘 @가 있는 것은 아니다.","accepted":[],"others":[],"near":"","links":[],"head":"인과관계","scope":"일반","unit":"K108"}]},{"key":"K109","title":"사회와 관계","items":[{"id":"S00131","word":"이해","han":"利害","meaning":"이득과 손해","example":"월세가 오르면 집주인은 더 받고 세입자는 더 내.","sentence":"월세를 두고 두 사람의 이해가 엇갈렸다.","recall":"어느 쪽에 이익이 될지 따져 서로의 @를 조정했다.","accepted":[],"others":[],"near":"","links":[["이득","어떤 일로 얻은 이익"],["손해","돈이나 재산 등을 잃는 일"]],"head":"이해","scope":"일반","unit":"K109"},{"id":"S00171","word":"정보 비대칭","han":"情報非對稱","meaning":"거래나 판단에 필요한 정보를 한쪽이 더 많이 가진 상태","example":"파는 사람만 이 차가 물에 잠긴 적이 있다는 걸 알아.","sentence":"중고차 거래에는 정보 비대칭이 생기기 쉽다.","recall":"판매자와 구매자 사이의 @을 줄이려고 검사 결과를 공개했다.","accepted":[],"others":[],"near":"","links":[],"head":"정보 비대칭","scope":"일반","unit":"K109"},{"id":"S00008","word":"주체","han":"","meaning":"어떤 작용을 하는 쪽","example":"화가가 고양이를 관찰해. 관찰하는 쪽은 화가야.","sentence":"고양이를 살피는 화가가 관찰의 주체다.","recall":"학생이 직접 수업을 설계하면 학생이 수업의 @가 된다.","accepted":[],"others":[],"near":"","links":[],"head":"주체","scope":"일반","unit":"K109"},{"id":"S00009","word":"객체","han":"","meaning":"어떤 작용이 향하는 대상","example":"화가가 고양이를 관찰해. 관찰을 받는 쪽은 고양이야.","sentence":"화가는 무엇을 관찰의 객체로 삼았을까?","recall":"연구자는 자신의 말버릇을 연구의 @로 삼았다.","accepted":[],"others":[],"near":"","links":[],"head":"객체","scope":"일반","unit":"K109"},{"id":"S00040","word":"불확실성","han":"不確實性","meaning":"앞일이 어떻게 될지 확실히 알 수 없는 상태","example":"비가 오면 관객이 줄 텐데 공연 날 비가 올지 아직 몰라.","sentence":"관객 수를 둘러싼 불확실성이 크다.","recall":"경기가 어떻게 바뀔지 몰라 투자자들이 @을 걱정했다.","accepted":[],"others":[],"near":"","links":[],"head":"불확실성","scope":"지문","unit":"K109"},{"id":"S00041","word":"모호성","han":"模糊性","meaning":"말이나 기준의 뜻이 뚜렷하지 않은 성질","example":"‘저녁쯤 만나자’고 했어. 한 명은 여섯 시, 한 명은 여덟 시로 생각했지.","sentence":"약속 시간의 모호성 때문에 다툼이 생겼다.","recall":"기준을 숫자로 정해 규정의 @을 줄였다.","accepted":[],"others":[],"near":"","links":[],"head":"모호성","scope":"지문","unit":"K109"},{"id":"D14280-1","head":"각계","word":"각계","han":"各界","scope":"일반","near":"","links":[],"others":[],"accepted":[],"meaning":"사회의 여러 활동 분야","sentence":"사회 각계에서 도움의 손길이 이어졌다.","recall":"교육계와 산업계 등 @의 대표들이 모였다.","example":"의료계는 의사를, 건설업계는 장비를 보냈어.","unit":"K109"},{"id":"D14288-1","head":"각계각층","word":"각계각층","han":"各界各層","scope":"일반","near":"","links":[],"others":[],"accepted":[],"meaning":"사회의 여러 분야와 계층","sentence":"사회 각계각층의 사람들이 토론에 참여했다.","recall":"시장은 @의 목소리를 듣고자 여러 일터를 찾았다.","example":"농민, 공장 노동자, 대학생, 기업 대표가 한자리에 모였어.","unit":"K109"},{"id":"D17434-1","head":"약식","word":"약식","han":"略式","scope":"일반","near":"","links":[],"others":[],"accepted":[],"meaning":"정식 절차를 줄인 간단한 방식","sentence":"시상식을 약식으로 치렀다.","recall":"긴 보고서 대신 핵심만 적어 @으로 보고했다.","example":"축사와 공연은 생략하고 상장만 건넸어.","unit":"K109"},{"id":"D17456-1","head":"양자택일","word":"양자택일","han":"兩者擇一","scope":"일반","near":"","links":[],"others":[],"accepted":[],"meaning":"둘 중 하나만 고름","sentence":"두 동아리 사이에서 양자택일을 해야 했다.","recall":"시험과 보고서 중 하나만 고르라며 @을 요구했다.","example":"두 동아리의 모임 시간이 겹쳐. 연극을 할까, 합창을 할까?","unit":"K109"}]},{"key":"K110","title":"글을 읽는 눈","items":[{"id":"S00203","word":"논지","han":"論旨","meaning":"글쓴이가 내세우는 주장의 핵심","example":"사고 통계도 나오지만 글쓴이가 하려는 말은 ‘학교 앞 제한 속도를 낮추자’야.","sentence":"사설의 논지를 한 줄로 요약했다.","recall":"예시에만 집중하다가 글쓴이의 @를 놓쳤다.","accepted":[],"others":[],"near":"","links":[],"head":"논지","scope":"일반","unit":"K110"},{"id":"S00204","word":"논거","han":"論據","meaning":"주장을 뒷받침하는 근거","example":"제한 속도를 낮추자고 하면서 속도를 낮춘 지역의 사고 감소 자료를 제시했어.","sentence":"필자는 사고 통계를 논거로 들었다.","recall":"두 사람은 같은 주장을 폈지만 서로 다른 @를 제시했다.","accepted":[],"others":[],"near":"","links":[],"head":"논거","scope":"일반","unit":"K110"},{"id":"S00275","word":"복선","han":"伏線","meaning":"뒤에 일어날 일을 미리 암시하는 단서","example":"첫 장에 유리잔의 가느다란 금이 보여. 마지막 장에서 그 잔이 깨져.","sentence":"첫 장면의 작은 흠집이 복선이었다.","recall":"초반에 깔아 둔 @이 결말에서 어떤 의미인지 드러났다.","accepted":[],"others":[],"near":"","links":[],"head":"복선","scope":"일반","unit":"K110"},{"id":"S00276","word":"반어","han":"反語","meaning":"실제 뜻과 반대로 말해 속뜻을 드러내는 표현","example":"한 시간 늦게 온 친구에게 “참 일찍도 왔네!”라고 했어.","sentence":"그의 칭찬은 사실 반어였다.","recall":"시인은 불행한 현실을 행복하다고 말하는 @를 썼다.","accepted":[],"others":[],"near":"","links":[],"head":"반어","scope":"일반","unit":"K110"},{"id":"S00277","word":"직유","han":"直喩","meaning":"‘처럼’, ‘같이’ 등을 써서 직접 빗대는 표현","example":"“달이 은쟁반처럼 둥글다.” ‘처럼’으로 달을 은쟁반에 빗댔어.","sentence":"시인은 직유로 달의 모양을 그렸다.","recall":"‘구름 같은 솜’에는 @가 쓰였다.","accepted":[],"others":[],"near":"","links":[],"head":"직유","scope":"일반","unit":"K110"},{"id":"S00278","word":"은유","han":"隱喩","meaning":"한 대상을 다른 대상인 것처럼 나타내는 비유","example":"“달은 밤하늘의 은쟁반이다.” 달을 곧바로 은쟁반이라고 했어.","sentence":"시인은 은유로 달의 모양을 그렸다.","recall":"‘내 마음은 호수다’에는 @가 쓰였다.","accepted":[],"others":[],"near":"","links":[],"head":"은유","scope":"일반","unit":"K110"},{"id":"S00279","word":"상징","han":"象徵","meaning":"구체적인 것으로 추상적인 뜻을 나타냄","example":"무너진 집터에 새싹이 돋아. 다시 살아갈 수 있다는 희망이 보여.","sentence":"이 시에서 새싹은 희망을 상징한다.","recall":"이야기 속 끊어진 다리는 두 집안의 단절을 @한다.","accepted":[],"others":[],"near":"","links":[],"head":"상징","scope":"일반","unit":"K110"},{"id":"S00280","word":"심상","han":"心象","meaning":"글을 읽을 때 감각으로 느끼듯 떠오르는 모습이나 느낌","example":"“양철 지붕에 빗방울이 토독토독.” 읽는데 빗소리가 들리는 듯해.","sentence":"시인은 소리로 새벽의 심상을 그렸다.","recall":"‘따뜻한 모래’라는 표현은 촉각적 @을 불러일으킨다.","accepted":[],"others":[],"near":"","links":[],"head":"심상","scope":"일반","unit":"K110"},{"id":"S00201","word":"화제","han":"話題","meaning":"글이나 대화에서 다루는 대상","example":"한 글은 소음의 원인을, 다른 글은 줄이는 법을 다뤄. 둘 다 소음 얘기야.","sentence":"두 글의 공통 화제는 도시의 소음이다.","recall":"같은 @를 놓고도 두 사람의 의견이 달랐다.","accepted":[],"others":[],"near":"","links":[],"head":"화제","scope":"일반","unit":"K110"},{"id":"S00202","word":"주제","han":"主題","meaning":"글 전체를 통해 전하려는 중심 생각","example":"서로 돕던 이웃들이 홍수를 이겨 냈어. 작가가 전하려는 건 ‘함께해야 위기를 넘는다’는 생각이야.","sentence":"소설의 주제를 한 문장으로 정리했다.","recall":"같은 전쟁을 다룬 두 소설의 @가 달랐다.","accepted":[],"others":[],"near":"","links":[],"head":"주제","scope":"일반","unit":"K110"}]}]
+// Pass complete sets of sense-level IDs. Never infer a book replay from an exercise round.
+function canScreen({language, completedBooks=0, fullReplay=false, optedIn=false}){
+  return language==='ko' || (fullReplay && optedIn && Number.isInteger(completedBooks) && completedBooks>=1)
+}
+
+function createScreening(ids){
+  if(!ids.length || ids.some(id=>id==null) || new Set(ids).size!==ids.length)
+    throw new Error('뜻마다 고유한 ID가 필요해.')
+  const order=ids.slice(), decisions=[]
+  let pending=null
+  return {
+    get pending(){return pending},
+    get index(){return decisions.length},
+    get complete(){return decisions.length===order.length},
+    snapshot(){return {decisions:decisions.slice(),pending}},
+    count(label){return decisions.filter(x=>x===label).length},
+    choose(know){
+      if(this.complete || pending || typeof know!=='boolean')throw new Error('첫 판정 단계가 아님')
+      pending=know?'know':'learn'
+    },
+    confirm(match){
+      if(!pending || (pending==='know' && typeof match!=='boolean'))throw new Error('뜻 확인 필요')
+      decisions.push(pending==='learn'?'learn':match?'known':'changed')
+      pending=null
+    },
+    back(){
+      if(!pending)decisions.pop()
+      pending=null
+    },
+    selected(){
+      if(!this.complete)throw new Error('미판정 카드가 남아 있음')
+      return order.filter((id,i)=>decisions[i]!=='known')
+    }
+  }
+}
+if(typeof module!=='undefined' && module.exports)module.exports={canScreen,createScreening}
+// ledger:end
+const $=s=>document.querySelector(s)
+const show=(selector,text)=>$(selector).textContent=text
+const input=$('#answer')
+const fresh=()=>createScreening(rounds.map(x=>x.id))
+let screening=fresh(), phase='ask', study=[], queue=[], copied=0, composing=false
+const streak=new Map()
+const LIMIT=3000
+const pilot=true
+const sample=!pilot&&new URLSearchParams(location.search).has('sample')
+const catalog=[] // release:catalog
+const shelfIndex=Number(new URLSearchParams(location.search).get('book'))
+const selectedShelf=!sample&&catalog[shelfIndex]&&shelfIndex>0?shelfIndex:0
+let all=[],byId=new Map(),byUnit=new Map(),pageNo=0
+const unitFor=key=>byUnit.get(key)
+const STORE='goyang.ko.sample100.1'+(selectedShelf?'.'+catalog[selectedShelf].code:'')
+let book=null,paused=false,tab='browse'
+const db={done:{},active:{},saved:[],last:null}
+async function openLibrary(){
+ if(catalog.length){
+  $('#shelf').hidden=false
+  const select=$('#shelves')
+  catalog.forEach((s,i)=>select.add(new Option(s.title+'　·　'+s.count.toLocaleString('ko-KR')+'개 뜻',String(i))))
+  select.value=String(selectedShelf)
+  select.onchange=()=>{location.href=select.value==='0'?'./':'?book='+select.value}
+  const entry=catalog[selectedShelf]
+  if(selectedShelf){
+   $('#opening').hidden=false
+   try{
+    const response=await fetch(entry.path)
+    if(!response.ok)throw Error()
+    const sets=await response.json()
+    if(sets.flat().length!==entry.count)throw Error()
+    const groups=sets.map((list,n)=>{
+     const key=entry.code+(n+1)
+     const items=list.map(([id,head,word,han,meaning,sentence,recall,example])=>({
+      id,head,word,han,meaning,sentence,recall,example,scope:'일반',unit:key,near:'',links:[],others:[],accepted:[]
+     }))
+     return {key,title:items[0].head+' · '+items.at(-1).head,items}
+    })
+    units.splice(0,units.length,...groups)
+   }catch{
+    show('#loading','단어장을 불러오지 못했어. 연결을 확인하고 다시 열어 줘.')
+    return
+   }
+   $('#opening').hidden=true
+   $('#info').hidden=false
+   show('#info',entry.note)
+   document.title='국어고양 · '+entry.title
+  }
+  $('#credit').hidden=false
+  $('#credit').innerHTML='<a href="about.html">교재 구성 · 출처와 이용 조건</a>'
+ }
+ all=units.flatMap(u=>u.items)
+ byId=new Map(all.map(q=>[q.id,q]))
+ byUnit=new Map(units.map(u=>[u.key,u]))
+try{
+ const data=JSON.parse(localStorage.getItem(STORE))
+ if(data&&Array.isArray(data.saved)&&data.active&&data.done)Object.assign(db,data)
+ db.saved=db.saved.filter(id=>byId.has(id))
+}catch{$('#storageWarning').hidden=false}
+ if(selectedShelf)pageNo=Math.max(0,Math.floor(units.indexOf(unitFor(db.last)||nextUnit())/24))
+ if(pilot){
+  show('#search','100장 보기')
+  if(new URLSearchParams(location.search).has('list')){menu('search');return}
+ }
+ menu()
+}
+function persist(){
+ if(sample)return
+ try{localStorage.setItem(STORE,JSON.stringify(db))}catch{$('#storageWarning').hidden=false}
+}
+function el(tag,label='',cls=''){
+ const node=document.createElement(tag)
+ node.textContent=label
+ node.className=cls
+ return node
+}
+function action(text,fn,cls){
+ const button=el('button',text,cls)
+ button.onclick=fn
+ return button
+}
+const ids=items=>items.map(q=>q.id)
+const signature=unit=>ids(unit.items).join('/')
+const cleared=unit=>db.done[unit.key]?.ids===signature(unit)
+const underway=unit=>db.active[unit.key]?.ids===signature(unit)
+const nextUnit=()=>units.find(u=>!cleared(u))
+function nextAfter(unit){
+ const at=units.indexOf(unit)+1
+ return units.slice(at).find(u=>!cleared(u))||nextUnit()
+}
+const caption=u=>u.key==='saved'?u.title:(units.indexOf(u)+1)+'판 · '+(selectedShelf?catalog[selectedShelf].title:u.title)
+function current(){
+ return phase==='ask'?rounds[screening.index]:phase==='done'?null:queue[0]
+}
+function showSaved(){
+ const item=current(),on=item&&db.saved.includes(item.id)
+ $('#save').disabled=!item||sample
+ $('#save').setAttribute('aria-pressed',String(!!on))
+ $('#save').setAttribute('aria-label',on?'모아둔 카드에서 빼기':'카드 담기')
+}
+function toggle(id){
+ if(db.saved.includes(id))db.saved=db.saved.filter(k=>k!==id)
+ else db.saved.push(id)
+ persist()
+}
+$('#save').onclick=()=>{
+ if(!current())return
+ toggle(current().id)
+ showSaved()
+}
+function record(){
+ if(sample||!book)return
+ const key=book.key
+ if(phase==='done'){
+  delete db.active[key]
+  if(key!=='saved'){
+   db.done[key]={ids:signature(book),known:screening.count('known'),practiced:ids(study)}
+  }
+  db.last=Object.keys(db.active).at(-1)||null
+ }else{
+  db.last=key
+  db.active[key]={ids:signature(book),...screening.snapshot(),phase,copied,queue:ids(queue),streak:[...streak],revealing}
+ }
+ persist()
+}
+function start(unit,restart=false){
+ if(!unit||!unit.items.length)return
+ book=unit
+ if(selectedShelf&&unit.key!=='saved')pageNo=Math.floor(units.indexOf(unit)/24)
+ rounds.splice(0,rounds.length,...unit.items)
+ screening=fresh();study=[];queue=[];copied=0;streak.clear();phase='ask'
+ protectUntil=0
+ const saved=!restart&&underway(unit)&&db.active[unit.key]
+ if(saved){
+  for(const d of saved.decisions){
+   screening.choose(d!=='learn')
+   screening.confirm(d==='known')
+  }
+  if(saved.pending)screening.choose(saved.pending==='know')
+  if(screening.complete)startStudy()
+  phase=saved.phase
+  copied=saved.copied
+  queue=saved.queue.map(id=>byId.get(id))
+  for(const [id,n] of saved.streak)streak.set(id,n)
+ }
+ $('#library').hidden=true
+ $('main').hidden=false
+ $('#book').hidden=false
+ show('#book',caption(unit))
+ scrollTo(0,0)
+ if(saved?.revealing&&queue.length){
+  revealing=true
+  advance()
+  return
+ }
+ render()
+}
+function savedUnit(items){
+ return {key:'saved',title:'모아둔 카드',items}
+}
+function menu(which='browse'){
+ tab=which
+ const dashboard=which==='browse'
+ $('#library').hidden=false
+ $('main').hidden=true
+ $('#homeCat').src=faces[nextUnit()?'normal':'win']
+ show('#totals','뜻 '+all.length+'개　·　'+units.filter(cleared).length+' / '+units.length+'판 완료')
+ menuCount()
+ for(const id of ['browse','search','saved'])$('#'+id).setAttribute('aria-pressed',String(id===which))
+ $('#finder').hidden=which!=='search'
+ $('#lessons').hidden=!dashboard
+ $('#results').hidden=dashboard
+ const last=db.last==='saved'&&db.active.saved?savedUnit(db.active.saved.ids.split('/').map(id=>byId.get(id)).filter(Boolean)):unitFor(db.last)
+ const target=last&&underway(last)?last:nextUnit()||units[0]
+ $('#resume').replaceChildren(el('span',underway(target)?'이어하기  ▶':!nextUnit()?'전권 완료  ★':'시작하기  ▶'),el('small',caption(target)))
+ $('#pagebar').hidden=!dashboard||!selectedShelf
+ $('#resume').onclick=()=>start(target)
+ $('#resume').hidden=!dashboard
+ if(dashboard){
+  const host=$('#lessons')
+  host.replaceChildren()
+  const headings=pilot?{0:'먼저 보는 100장'}:{0:'첫걸음',6:'읽기와 사고',12:'사회와 경제',16:'수학과 과학',19:'지문을 읽은 뒤',22:'비문학 · 개념과 논리',29:'문학과 우리말'}
+  let row
+  if(selectedShelf){
+   const pages=$('#pages')
+   pages.replaceChildren()
+   for(let p=0;p<Math.ceil(units.length/24);p++){
+    const batch=units.slice(p*24,p*24+24)
+    pages.add(new Option((p*24+1)+'–'+(p*24+batch.length)+'판　·　'+batch.filter(cleared).length+' 완료',String(p)))
+   }
+   pages.value=String(pageNo)
+   pages.onchange=()=>{pageNo=Number(pages.value);menu()}
+   $('#prevPage').disabled=pageNo===0
+   $('#nextPage').disabled=pageNo+1>=pages.options.length
+   $('#prevPage').onclick=()=>{pageNo--;menu()}
+   $('#nextPage').onclick=()=>{pageNo++;menu()}
+   row=el('div','','units')
+   host.append(row)
+  }
+  units.forEach((unit,i)=>{
+   if(selectedShelf&&Math.floor(i/24)!==pageNo)return
+   if(!selectedShelf&&headings[i]){
+    row=el('div','','units')
+    host.append(el('h2',headings[i]),row)
+   }
+   const done=cleared(unit),active=underway(unit)
+   const b=action('',()=>start(unit),'unit panel'+(active?' started':done?' finished':''))
+   const top=el('small',(i+1)+'판')
+   top.append(el('b',active?'이어하기':done?'★ 완료':'뜻 '+unit.items.length+'개'))
+   b.append(top,el('span',unit.title))
+   row.append(b)
+  })
+ }else{
+  $('#finder').value=''
+  results()
+  if(which==='search'&&!pilot)$('#finder').focus()
+ }
+}
+function results(limit=pilot?100:36){
+ const saved=tab==='saved',host=$('#results')
+ const norm=t=>t.normalize('NFC').replace(/\s/g,'')
+ const term=norm($('#finder').value)
+ const items=saved?db.saved.map(id=>byId.get(id)):all.filter(q=>
+  !term||[q.head,q.han,q.meaning,q.example,...q.others].some(t=>norm(t).includes(term)))
+ if(!saved&&term)items.sort((a,b)=>Number(norm(b.head)===term)-Number(norm(a.head)===term))
+ host.replaceChildren()
+ if(!items.length){
+  host.append(el('p',saved?'예문 옆 고양이를 누르면 이곳에 담긴다고양!':'찾는 말이 없다고양.'))
+  return
+ }
+ if(saved){
+  for(let i=0;i<items.length;i+=11){
+   const part=savedUnit(items.slice(i,i+11))
+   host.append(action((underway(part)?'이어서 풀기':'모은 카드 풀기')+'　'+(i+1)+'–'+(i+part.items.length),()=>start(part),'primary'))
+  }
+ }else host.append(el('p',items.length+'개 뜻'))
+ for(const item of items.slice(0,limit)){
+  const card=el('section','','entry panel'),title=el('div','','bookline')
+  const on=db.saved.includes(item.id)
+  const add=action(on?'♥ 담김':'♡ 담기',()=>{toggle(item.id);menuCount();results(limit)})
+  add.setAttribute('aria-pressed',String(on))
+  title.append(el('b',item.head+(item.han?'　'+item.han:'')),add,action('연습',()=>start(unitFor(item.unit))))
+  card.append(title,el('span',item.meaning),el('small',item.sentence),el('small',caption(unitFor(item.unit))+(item.scope==='일반'?'':' · '+item.scope+' 속 뜻')))
+  const pic=artById.get(item.id)
+  if(pic)card.append(artButton(pic,true))
+  const graph=chart(item.id)
+  if(graph)card.append(graph)
+  if(item.example&&(pilot||graph||/[.!?]$/.test(item.example)))card.append(el('span',item.example,'case'))
+  host.append(card)
+ }
+ if(limit<items.length)host.append(action('더 보기',()=>results(limit+36)))
+}
+function menuCount(){show('#saved','모아둔 카드 '+db.saved.length)}
+for(const name of ['browse','search','saved'])$('#'+name).onclick=()=>menu(name)
+$('#finder').oninput=()=>results()
+$('#home').onclick=()=>{
+ if(revealing)advance()
+ stopClock()
+ clearTimeout(imeTimer)
+ const saved=book?.key==='saved'
+ book=null
+ phase='menu'
+ $('form').hidden=true
+ menu(saved?'saved':'browse')
+ scrollTo(0,0)
+}
+$('#redo').onclick=()=>start(book,true)
+$('#pause').onclick=()=>{
+ if(!revealing)return
+ paused=!paused
+ clearTimeout(revealTimer)
+ $('#pause').setAttribute('aria-pressed',String(paused))
+ show('#pause',paused?'계속':'멈춤')
+ if(!paused)revealTimer=setTimeout(advance,1500)
+}
+let timeout=0,deadline=0,remaining=0,protectUntil=0
+function stopClock(){
+ clearTimeout(timeout)
+ deadline=remaining=0
+}
+function checkDeadline(){
+ if(!deadline)return
+ const left=deadline-performance.now()
+ if(left>0){
+  timeout=setTimeout(checkDeadline,Math.ceil(left))
+  return
+ }
+ // A tap intended for 안다 at the deadline must not dismiss the new explanation.
+ protectUntil=performance.now()+300
+ screening.choose(false)
+ render()
+}
+function resumeClock(){
+ if(!remaining||deadline||document.hidden)return
+ deadline=performance.now()+remaining
+ checkDeadline()
+}
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden)return resumeClock()
+ if(!deadline)return
+ if(performance.now()>=deadline)return checkDeadline()
+ clearTimeout(timeout)
+ remaining=Math.max(1,deadline-performance.now())
+ deadline=0
+})
+function startStudy(){
+ const needed=new Set(screening.selected())
+ study=rounds.filter(item=>needed.has(item.id))
+ queue=study.slice()
+ phase=study.length?'copy':'done'
+}
+function nextDistinct(last){
+ const next=queue.findIndex(x=>x.word!==last.word)
+ if(next>0)queue.unshift(queue.splice(next,1)[0])
+}
+function beginRecall(last){
+ queue=study.slice()
+ for(let i=queue.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1))
+  ;[queue[j],queue[i]]=[queue[i],queue[j]]
+ }
+ nextDistinct(last)
+ phase='recall'
+}
+function finishAttempt(item,right){
+ // 보고 쓴 답은 연속 정답에 포함하지 않는다.
+ const n=right?(streak.get(item.id)||0)+1:0
+ streak.set(item.id,n)
+ queue.shift()
+ if(n<2)queue.splice(Math.min(3,queue.length),0,item)
+ nextDistinct(item)
+ phase=queue.length?'recall':'done'
+}
+
+function sentence(text,token,label){
+ const [before,after]=text.split(token)
+ const mark=document.createElement('mark')
+ mark.textContent=label
+ $('#sentence').replaceChildren(before,mark,after)
+}
+// 한글은 자모를 조합하는 동안에도 예문 속 같은 칸에 표시한다.
+let revealing=false,revealTimer=0,revealAt=0,imeTimer=0,hinted=false
+const compact=t=>t.replace(/\s/g,'')
+const typed=()=>compact(input.value.normalize('NFC')).slice(0,32)
+const matches=(item,value)=>value===compact(item.word)||(phase==='recall'&&item.accepted.some(t=>compact(t)===value))
+function paintSlots(value){
+ const mark=$('#sentence mark'),full=queue[0].word,word=compact(full)
+ mark.classList.toggle('long',word.length>=6)
+ const gaps=full.split(' ').slice(0,-1).map((_,i)=>full.split(' ').slice(0,i+1).join('').length)
+ const copying=phase!=='recall'&&!revealing
+ mark.classList.toggle('revealed',revealing)
+ const cells=[]
+ for(let i=0;i<Math.max(word.length,value.length);i++){
+  if(gaps.includes(i))cells.push(el('span',' ','slot space'))
+  const cell=document.createElement('span')
+  const c=value[i],target=word[i]
+  cell.className='slot'
+  if(copying){
+   const partial=composing&&i===value.length-1&&target&&target.normalize('NFKD').startsWith(c.normalize('NFKD'))
+   cell.classList.add(!c?'ghost':c===target?'ok':partial?'partial':'wrong')
+  }else if(!target)cell.classList.add('wrong')
+  if(i===value.length)cell.classList.add('current')
+  cell.textContent=c||(copying?target:'')
+  if(i===0&&phase==='recall'&&!hinted&&!revealing){
+   cell.setAttribute('role','button')
+   cell.setAttribute('aria-label','첫 글자 힌트')
+   cell.tabIndex=0
+   cell.onclick=()=>{
+    if(composing||hinted||revealing)return
+    hinted=true
+    cat('wicked','첫 글자만 살짝 보여 준다고양!')
+    input.value=word[0]+input.value.slice(1)
+    paintSlots(typed())
+    input.focus()
+   }
+   cell.onkeydown=e=>{
+    if(e.key==='Enter'||e.key===' '){e.preventDefault();cell.click()}
+   }
+  }
+  cells.push(cell)
+ }
+ mark.replaceChildren(...cells)
+}
+function cat(face,line){
+ const img=$('#quizCat')
+ if(img.dataset.face!==face){
+  img.src=faces[face]
+  img.dataset.face=face
+ }
+ show('#catSpeech',line)
+}
+// Fixed teaching diagrams. The caption and the worked example remain readable without color.
+function chart(id){
+ const ink='#35223c',muted='#dcd7e2',red='#b52b44',tint='#ffdbcc'
+ const box=(x,y,w,h,c=muted)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${c}"/>`
+ const label=(x,y,s,c=ink,size=15)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" font-weight="700" fill="${c}">${s}</text>`
+ const path=(d,c=ink,w=3)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`
+ let art='',alt=''
+ switch(id){
+  case 'D83449-1':
+   alt='직각을 이루는 두 선. 안쪽의 작은 네모는 90도 표시.'
+   art=box(99,51,25,25,tint)+path('M99 14 V76 H226')+path('M99 51 H124 V76',red)+label(158,56,'90°',red,21)
+   break
+  case 'D83075-2':
+   alt='나란한 두 직선의 양쪽 간격이 같음'
+   art=path('M44 32 H276 M44 72 H276')+path('M80 32 V72 M240 32 V72 M73 39 L80 32 L87 39 M73 65 L80 72 L87 65 M233 39 L240 32 L247 39 M233 65 L240 72 L247 65',red,2)+label(160,57,'같은 간격',red)
+   break
+  case 'S00011':case 'S00012':{
+   const row=id==='S00011'
+   alt=row?'2교시 행은 국어, 수학, 미술':'화요일 열은 과학, 수학, 체육'
+   const days=[['','월','화','수'],['1교시','영어','과학','국어'],['2교시','국어','수학','미술'],['3교시','수학','체육','영어']]
+   days.forEach((a,i)=>a.forEach((s,j)=>{
+    const hot=(row?i:j)===2
+    art+=box(18+72*j,5+23*i,68,21,hot?tint:i&&j?'#f1edf6':muted)+label(52+72*j,21+23*i,s,hot?red:ink,14)
+   }))
+   art+=path(row?'M17 50 H303 V73 H17 Z':'M161 4 H231 V97 H161 Z',red,2)
+   break
+  }
+  case 'S00068':case 'S00128':case 'S00245':{
+   const avg=id==='S00068',mid=id==='S00128'
+   const result=avg?'20 ÷ 5 = 4권':mid?'가운데는 3권':'1권이 두 번'
+   alt='다섯 명이 읽은 책은 1, 1, 3, 5, 10권. '+result
+   ;[1,1,3,5,10].forEach((n,i)=>{
+    const hot=avg||(mid?i===2:i<2)
+    art+=box(13+60*i,12,54,38,hot?tint:muted)+label(40+60*i,38,n+'권',hot?red:ink,17)
+   })
+   art+=label(160,81,result,red,19)
+   break
+  }
+  case 'S00241':case 'S00243':case 'S00244':{
+   const total=id==='S00243',part=id==='S00244'
+   const phrase=total?'알고 싶은 대상 20명':part?'뽑힌 학생 5명':'5명 / 20명 = 25%'
+   alt='20명 중 5명에 표시. '+phrase
+   for(let i=0;i<20;i++){
+    const x=43+26*(i%10),y=i<10?21:47
+    const picked=[0,3,8,12,15].includes(i)
+    art+=`<circle cx="${x}" cy="${y}" r="9" fill="${picked?red:muted}"/>`
+    if(picked)art+=path(`M${x-4} ${y}l3 3 5-6`,'white',2)
+   }
+   if(total)art+=path('M25 6 H295 V63 H25 Z',red,2)
+   art+=label(160,87,phrase,red,17)
+   break
+  }
+  case 'S00126':
+   alt='찬성률이 20%에서 25%로 5퍼센트포인트 상승'
+   art=label(36,30,'전')+label(36,65,'후')+box(61,13,160,23)+box(61,48,160,23)+box(221,48,40,23,red)+label(245,30,'20%')+label(285,65,'25%')+label(241,91,'+5%p',red)
+   break
+  case 'S00069':
+   alt='만 15세를 포함해 그 이상만 지원 가능'
+   art=path('M30 52 H290',muted,4)+path('M160 52 H290 M282 44 L290 52 L282 60',red,4)+label(221,29,'지원 가능',red)
+   for(let i=0;i<5;i++)art+=label(40+i*60,82,(13+i)+'세',i<2?ink:red)
+   art+='<circle cx="160" cy="52" r="7" fill="#b52b44"/>'
+   break
+  default:return null
+ }
+ const view=el('div','','chart')
+ view.innerHTML=`<svg viewBox="0 0 320 102" role="img" aria-label="${alt}">${art}</svg>`
+ return view
+}
+function draw(item){
+ const pic=artById.get(item.id)
+ const visual=pic?artButton(pic):chart(item.id)
+ $('#illustration').replaceChildren(...(visual?[visual]:[]))
+}
+function explain(item){
+ show('#scope',item.scope&&item.scope!=='일반'?item.scope+' 속 뜻':'')
+ draw(item)
+ show('#origin',item.han)
+ $('#origin').hidden=!item.han
+ show('#meaning',item.meaning)
+ show('#usage',item.example)
+ show('#near',item.others.length?'같은 말　'+item.others.join(' · '):item.near?'가까운 말　'+item.near:'')
+ for(const [word,meaning] of item.links){
+  const term=document.createElement('dt'),gloss=document.createElement('dd')
+  term.textContent=word
+  gloss.textContent=meaning
+  $('#links').append(term,gloss)
+ }
+ $('#explain').hidden=false
+}
+function buttons(left,right){
+ $('#again').hidden=!left
+ show('#again',left);show('#know',right)
+ show('#keys',(left?'← '+left+'　 ·　 ':'')+right+' →')
+}
+function progress(label,i,total,finished=false){
+ show('#stage',label)
+ show('#count',(finished?total:i+1)+' / '+total)
+ $('#fill').style.width=(finished?100:100*i/total)+'%'
+}
+function render(){
+ stopClock()
+ clearTimeout(imeTimer)
+ paused=false
+ $('#pause').hidden=true
+ $('#redo').hidden=phase!=='done'
+ $('#controls').hidden=sample
+ record()
+ showSaved()
+ composing=hinted=false
+ const i=screening.index,pending=screening.pending
+ const known=screening.count('known')
+ const changed=screening.count('changed')
+ $('main').dataset.phase=phase
+ const typing=['copy','retry','recall'].includes(phase)
+ $('#undo').hidden=copied>0||(!sample&&phase==='done')
+ $('#undo').disabled=!i&&!pending
+ $('#explain').hidden=true
+ $('#links').replaceChildren()
+ for(const key of ['#origin','#meaning','#usage','#near','#feedback','#status','#summary','#keys'])show(key,'')
+ $('#summary').hidden=true
+ $('nav').hidden=typing
+ $('form').hidden=!typing
+ show('#result','아는 뜻 '+(known+Number(pending==='know'))+'　·　익힐 뜻 '+(i-known+Number(pending==='learn')))
+ if(phase==='done'){
+  cat('win','한 판 끝냈다고양!')
+  progress('완료',rounds.length,rounds.length,true)
+  show('#sentence',study.length?'고른 말을 모두 두 번씩 맞혔어.':'이번 판은 모두 아는 뜻이야.')
+  show('#status','맞아 '+known+'　·　시간 초과 '+(study.length-changed)+'　·　다시 판정 '+changed)
+  if(study.length){
+   $('#summary').hidden=false
+   show('#summary',study.map(x=>x.word+(x.han?'('+x.han+')':'')).join(' · '))
+  }
+  show('#result','');buttons('','처음부터');show('#keys','')
+  if(!sample){
+   const next=book.key!=='saved'&&nextAfter(book)
+   if(!nextUnit()&&book.key!=='saved')cat('win','뜻 '+all.length+'개를 모두 끝냈다고양!')
+   buttons('',next?'다음 연습　▶　'+(selectedShelf?(units.indexOf(next)+1)+'판':next.title):'목록으로')
+   show('#keys','')
+  }
+  return
+ }
+ if(typing){
+  const item=queue[0],recall=phase==='recall'
+  progress(recall?'빈칸 연습':'따라쓰기',
+           phase==='copy'?copied:study.length-queue.length,study.length)
+  if(phase==='copy')sentence(item.sentence,item.word,'')
+  else sentence(item.recall,'@','')
+  if(recall){
+   cat('evil',streak.get(item.id)?'한 번 더 맞히면 통과라고양!':'빈칸에 무슨 말이 들어갈까?')
+   show('#status',item.meaning)
+  }else{
+   if(phase==='copy')cat('normal','같이 써 보자고양!')
+   else cat('sour','아깝다고양! 다시 한 번 써 보자.')
+   explain(item)
+  }
+  show('#result',recall?'2연속 정답이면 통과　'+(streak.get(item.id)||0)+' / 2':'')
+  input.value=''
+  input.setAttribute('aria-label',recall?'빈칸에 들어갈 말':item.word+' 따라 쓰기')
+  input.setAttribute('aria-describedby','sentence')
+  paintSlots('')
+  input.focus()
+  return
+ }
+ const item=rounds[i]
+ progress(pending?'뜻 확인':'예문 읽기',i,rounds.length)
+ sentence(item.sentence,item.word,item.word)
+ if(!pending){
+  cat('normal','알면 3초 안에 누르라고양!')
+  buttons('','안다')
+  remaining=LIMIT
+  resumeClock()
+ }else{
+  explain(item)
+  if(pending==='know'){
+   cat('wicked','생각한 뜻이 맞냐고양?')
+   buttons('다시 봐야겠다','맞아')
+  }else{
+   cat('evil','이 말은 같이 익히자고양!')
+   buttons('',i+1===rounds.length?'따라쓰기 시작':'다음')
+  }
+ }
+}
+function decide(yes){
+ if(phase==='done'){
+  if(!sample){
+   const next=book.key!=='saved'&&nextAfter(book)
+   if(next)start(next)
+   else $('#home').click()
+   return
+  }
+  screening=fresh();study=[];queue=[];copied=0;streak.clear();phase='ask'
+ }else if(phase!=='ask')return
+ else if(!screening.pending){
+  if(!yes||!deadline)return
+  if(performance.now()>=deadline)return checkDeadline()
+  screening.choose(true)
+ }
+ else{
+  if(screening.pending==='learn'&&performance.now()<protectUntil)return
+  screening.confirm(yes)
+  if(screening.complete)startStudy()
+ }
+ render()
+}
+$('#know').onclick=()=>decide(true)
+$('#again').onclick=()=>decide(false)
+$('#undo').onclick=()=>{
+ if(copied)return
+ screening.back();study=[];queue=[];phase='ask'
+ render()
+}
+function advance(){
+ if(!revealing)return
+ revealing=false
+ clearTimeout(revealTimer)
+ const item=queue[0]
+ if(phase==='copy'){
+  queue.shift();copied++
+  if(!queue.length)beginRecall(item)
+  else nextDistinct(item)
+ }else finishAttempt(item,phase==='recall')
+ render()
+}
+function submitAnswer(){
+ if(revealing||composing||$('form').hidden)return
+ const item=queue[0],value=typed()
+ if(!matches(item,value)){
+  if(phase==='recall'){
+   phase='retry'
+   render()
+  }else{
+   show('#feedback','표시된 말을 그대로 써 봐.')
+   input.focus();input.select()
+  }
+  return
+ }
+ revealing=true
+ record()
+ $('#pause').hidden=sample
+ $('#pause').setAttribute('aria-pressed','false')
+ show('#pause','멈춤')
+ revealAt=performance.now()
+ $('main').dataset.phase='reveal'
+ $('#undo').hidden=true
+ paintSlots(compact(item.word))
+ if(phase==='recall'){
+  cat('win',value!==compact(item.word)?value+'도 맞다고양!':'정답이라고양!')
+  show('#status','')
+  explain(item)
+ }else cat('normal','잘 썼다고양!')
+ revealTimer=setTimeout(advance,1500)
+}
+function mirror(){
+ clearTimeout(imeTimer)
+ if(revealing||$('form').hidden)return
+ show('#feedback','')
+ const item=queue[0],value=typed()
+ paintSlots(value)
+ if(composing){
+  // 마지막 받침까지 맞아도 다음 키가 올 때까지 조합이 끝나지 않는 한글 키보드가 있다.
+  if(matches(item,value))imeTimer=setTimeout(()=>{
+   if(!composing||typed()!==value||revealing)return
+   composing=false
+   submitAnswer()
+  },300)
+  return
+ }
+ if(matches(item,value))return submitAnswer()
+ if(phase==='recall'&&value.length>=compact(item.word).length&&/^[가-힣]+$/.test(value)
+    &&!item.accepted.some(alt=>alt.startsWith(value)))submitAnswer()
+}
+input.addEventListener('compositionstart',()=>{composing=true})
+input.addEventListener('compositionend',()=>{composing=false;mirror()})
+input.oninput=mirror
+$('form').onsubmit=e=>{
+ e.preventDefault()
+ if(!revealing)submitAnswer()
+}
+$('#sentence').onclick=()=>{if(!revealing&&!$('form').hidden)input.focus()}
+document.addEventListener('click',e=>{
+ if(!atlas.open&&!paused&&!e.target.closest('button,dialog')&&revealing&&performance.now()-revealAt>=280)advance()
+})
+document.addEventListener('keydown',e=>{
+ if(atlas.open||!revealing||paused||e.isComposing||e.repeat||e.target.closest('button'))return
+ if(e.key==='Enter'||e.key===' '){
+  e.preventDefault()
+  if(performance.now()-revealAt>=280)advance()
+ }
+})
+document.addEventListener('keydown',e=>{
+ if(atlas.open||e.repeat||e.isComposing||e.altKey||e.ctrlKey||e.metaKey||phase!=='ask'||$('main').hidden)return
+ if(e.key==='ArrowRight'||(e.key==='ArrowLeft'&&!$('#again').hidden)){
+  e.preventDefault();decide(e.key==='ArrowRight')
+ }
+})
+// art:start
+const plates=[["loom","베틀","S00191,D58545-1","나무틀에 날줄을 팽팽하게 걸고 북을 옆으로 보내 천을 짜.","베 짜기"],
+["shuttle","북","S00192","빨간 실꾸리를 품은 나무 도구야. 날줄 사이를 오갈 때마다 씨줄이 풀려 나와.","베 짜기"],
+["warp","날줄","S00193","베틀에 미리 걸어 둔 실이야. 이 그림에선 위아래로 길게 뻗은 파란 실이 날줄이야.","베 짜기"],
+["weft","씨줄","S00194","북에서 풀려 나와 날줄 사이를 가로지르는 빨간 실이 씨줄이야.","베 짜기"],
+["loomwork","길쌈","S00291","실을 잣고 그 실로 베를 짜는 일이야. 그림은 베를 짜는 모습이야.","베 짜기"],
+["wheel","물레","S00292","바퀴를 돌리며 솜이나 털에서 실을 뽑아.","베 짜기"],
+["yarn","실꾸리","S00293","실을 둥글게 감아 놓은 뭉치야.","베 짜기"],
+["fabric","옷감","S00294,D68483-1","옷을 지을 때 쓰는 천이야.","베 짜기"],
+["needle","바늘귀","S00296","바늘 끝에 실을 꿰는 작은 구멍이야.","베 짜기"],
+["sewing","바느질","D56394-1,D56377-1","바늘에 실을 꿰어 옷을 짓거나 꿰매는 일이야.","베 짜기"],
+["thimble","골무","S00295,D18317-1","바늘을 밀 때 손끝에 끼워 손가락을 보호해.","베 짜기"],
+["baste","시침","S00297","천이 밀리지 않도록 듬성듬성 임시로 꿰매 둬.","베 짜기"],
+["seam","솔기","S00298","천 두 조각을 꿰매서 이은 자리야.","베 짜기"],
+["scissors","가위","D63801-1","두 날을 벌렸다 오므려 천이나 종이를 잘라.","베 짜기"],
+["dress","한복","D48061-1","그림은 치마와 저고리를 갖춰 입는 한복이야.","한복과 살림"],
+["jacket","저고리","S00189,D25000-1","한복에서 윗몸에 입는 옷이야.","한복과 살림"],
+["ribbon","고름","S00200,D19944-1","저고리 앞을 여밀 때 매는 두 가닥의 끈이야.","한복과 살림"],
+["collar","동정","S00299","깃에 좁게 덧댄 흰 천이야.","한복과 살림"],
+["panel","섶","S00300","저고리 앞을 겹쳐 여미도록 덧붙인 천이야.","한복과 살림"],
+["trousers","고의","S00190","남자가 입는 한복 바지야.","한복과 살림"],
+["socks","버선","S00188,D58311-1","발 모양에 맞춰 천으로 지어 신어. 코가 위로 살짝 들려 있어.","한복과 살림"],
+["hat","밀짚모자","D56654-1","짚을 엮어 만든 모자야. 챙이 넓어서 햇볕을 가려 줘.","한복과 살림"],
+["hanok","한옥","D85586-1","우리나라 전통 방식으로 지은 집이야. 그림은 기와를 얹은 한옥이야.","한복과 살림"],
+["cottage","초가집","D79193-1,D79195-1","짚이나 갈대 등으로 지붕을 덮은 집이야.","한복과 살림"],
+["frame","기둥","S00198,D32498-1","세로로 곧게 세워 지붕을 받쳐.","한옥의 구조"],
+["beam","대들보","S00187,D48446-1","두 기둥 위에 가로로 걸친 굵은 나무야.","한옥의 구조"],
+["rafters","서까래","S00186","지붕 경사를 따라 비스듬히 걸쳐 놓은 나무야.","한옥의 구조"],
+["eaves","처마","S00199,D78721-1","비를 피할 수 있게 지붕이 벽 밖까지 뻗어 나온 부분이야.","한옥의 구조"],
+["floor","마루","S00281,D51551-2","땅에서 조금 띄워 나무판을 깐 바닥이야.","한옥의 구조"],
+["hall","대청","S00282,D601873-1","방과 방 사이에 낸 넓은 마루야. 대청마루라고도 해.","한옥의 구조"],
+["porch","툇마루","S00283,D82913-1","방 바깥에 좁고 길게 덧댄 마루야.","한옥의 구조"],
+["door","문지방","S00284","문 아래에 가로로 놓인 턱이야.","한옥의 구조"],
+["jamb","문설주","S00285","문 양쪽에 세로로 세운 기둥이야.","한옥의 구조"],
+["stove","아궁이","S00286","장작을 넣어 불을 때는 구멍이야.","한옥의 구조"],
+["hearth","부뚜막","S00287","아궁이 위에 솥을 걸 수 있도록 쌓은 자리야.","한옥의 구조"],
+["chimney","굴뚝","S00288","아궁이에서 난 연기가 방 밑을 지나 밖으로 빠져나가는 통로야.","한옥의 구조"],
+["gate","사립문","S00290","나뭇가지를 엮어 만든 문이야.","마당과 살림"],
+["platform","장독대","S00289,D73385-1","장독을 올려놓으려고 마당보다 조금 높게 만든 자리야.","마당과 살림"],
+["jar","항아리","D85902-1","위아래는 좁고 가운데가 불룩한 그릇이야.","마당과 살림"],
+["pot","가마솥","D15374-1","밥을 짓거나 음식을 끓이는 크고 깊은 솥이야.","마당과 살림"],
+["mill","맷돌","D55115-1","두 돌 사이에 곡식을 넣고 위짝을 돌려 갈아.","마당과 살림"],
+["mortar","절구","S00310,D83400-1","움푹 팬 통이 절구야. 그 안에 든 공이로 곡식을 찧어.","마당과 살림"],
+["bowl","사발","D61243-1","위가 넓고 밑에 굽이 있는 사기그릇이야.","마당과 살림"],
+["paddle","주걱","D75840-1","넓고 납작한 부분으로 밥을 퍼.","마당과 살림"],
+["paddy","논","S00301","물을 대어 벼를 기르는 땅이야.","들일과 물가"],
+["field","이랑","S00302,D72093-2","흙을 올린 두둑과 그 옆에 파인 고랑을 한 쌍으로 세어.","들일과 물가"],
+["furrow","고랑","S00303,D23414-1","흙을 돋운 두둑 사이로 물이 흐르는 낮은 곳이야.","들일과 물가"],
+["inlet","물꼬","S00317","논에 물이 드나들도록 논둑에 낸 작은 통로야.","들일과 물가"],
+["planting","모내기","S00304,D55762-1","어린 벼를 논으로 옮겨 심는 일이야.","들일과 물가"],
+["threshing","타작","S00308,D79788-1","거둔 곡식에서 낟알을 떨어내는 일이야.","들일과 물가"],
+["sickle","낫","S00305","굽은 날 안쪽으로 풀이나 곡식을 베어.","들일과 물가"],
+["hoe","호미","S00306","짧은 자루를 쥐고 쇠 날로 흙을 파거나 잡초를 캐.","들일과 물가"],
+["carrier","지게","S00307,D91671-1","나무틀 위에 짐을 얹고 두 끈을 어깨에 메.","들일과 물가"],
+["basket","키","S00309","곡식을 담고 위아래로 흔들어 가벼운 쭉정이를 날려 보내.","들일과 물가"],
+["mountain","기슭","S00311","산의 비탈이 끝나는 아래쪽이야.","산과 물"],
+["ridge","능선","S00312,D41334-1","산등성이를 따라 봉우리와 봉우리를 잇는 선이야.","산과 물"],
+["pass","고개","S00313","산을 넘어 다른 쪽으로 가는 길목이야.","산과 물"],
+["valley","골짜기","S00314,D62182-1","산과 산 사이가 깊게 들어간 곳이야.","산과 물"],
+["coast","밀물","S00319","바닷물이 육지 쪽으로 밀려와. 모래밭이 점점 좁아져.","산과 물"],
+["ebb","썰물","S00320,D66624-1","바닷물이 바다 쪽으로 빠져나가. 모래밭이 점점 넓어져.","산과 물"],
+["rapids","여울","S00315","물이 얕고 물살이 빠른 곳이야. 물이 돌에 부딪혀 하얗게 부서져.","산과 물"],
+["ferry","나루","S00316,D39420-1","강을 건너는 배가 오가는 곳이야.","산과 물"],
+["boat","나룻배","D39423-1","나루와 나루 사이를 오가는 작은 배야.","산과 물"],
+["sail","돛단배","D48171-1","넓게 펼친 돛으로 바람을 받아 움직여.","산과 물"],
+["mudflat","갯벌","S00318,D21069-1","바닷물이 빠지면 드러나는 넓은 진흙 벌판이야.","산과 물"],
+["sparrow","참새","D24849-1","갈색 머리에 흰 뺨과 검은 점이 보여.","새와 짐승"],
+["magpie","까치","D32550-1","검은 머리와 흰 어깨, 긴 꼬리가 눈에 띄어.","새와 짐승"],
+["pigeon","비둘기","D15798-1","공원에서 자주 보는 비둘기야. 목깃이 초록과 보라로 빛나.","새와 짐승"],
+["egret","백로","D58628-1","몸이 희고 부리와 목, 다리가 길어.","새와 짐승"],
+["duck","오리","D68111-1","넓적한 부리로 먹이를 찾고 물갈퀴로 헤엄쳐. 그림은 청둥오리 수컷이야.","새와 짐승"],
+["rooster","수탉","D64924-1","수컷인 닭이야. 붉은 볏과 길게 휜 꼬리깃을 봐.","새와 짐승"],
+["chipmunk","다람쥐","D41447-1","등에는 검은 줄무늬, 뒤에는 털이 풍성한 꼬리가 있어.","새와 짐승"],
+["hedgehog","고슴도치","D18012-1","등을 덮은 뾰족한 가시로 몸을 지켜.","새와 짐승"],
+["deer","사슴","D15664-1","다리가 긴 짐승이야. 그림은 뿔이 난 수사슴이야.","새와 짐승"],
+["otter","수달","D64551-1","긴 꼬리와 물갈퀴가 달린 짧은 다리로 헤엄쳐.","새와 짐승"],
+["tiger","호랑이","D74128-1","누런 갈색 털에 검은 줄무늬가 있어.","새와 짐승"],
+["rabbit","토끼","D89388-1","긴 귀가 있고 힘센 뒷다리로 뛰어.","새와 짐승"],
+["dandelion","민들레","D56342-1","노란 꽃이 지고 나면 흰 솜털이 달린 씨가 바람에 날려.","꽃과 열매"],
+["sunflower","해바라기","D85358-1","넓고 둥근 가운데를 노란 꽃잎이 둘러싸.","꽃과 열매"],
+["hibiscus","무궁화","D15318-1","그림 속 무궁화는 꽃잎이 다섯 장이고 안쪽이 붉어.","꽃과 열매"],
+["lotus","연꽃","D67482-1","연못에서 둥근 잎 사이로 꽃이 올라와.","꽃과 열매"],
+["lily","백합","D58603-1","나팔처럼 벌어진 커다란 흰 꽃을 봐.","꽃과 열매"],
+["mum","국화","D35522-1","가느다란 꽃잎이 여러 겹으로 겹쳐 있어.","꽃과 열매"],
+["tulip","튤립","D82417-1","봄에 잔처럼 오목한 꽃이 피어.","꽃과 열매"],
+["pumpkin","호박","D86627-2","넓은 잎과 노란 꽃이 달린 덩굴에 열매가 맺혀.","꽃과 열매"],
+["barley","보리","D14507-1","길게 뻗은 까끄라기 아래로 낟알이 달려.","꽃과 열매"],
+["sweetpotato","고구마","D28058-1","땅속에서 뿌리가 굵어져. 그림 속 고구마는 껍질이 붉고 속이 노래.","꽃과 열매"],
+["potato","감자","D85863-1","땅속에서 줄기가 굵어진 거야. 움푹 팬 눈에서 싹이 나.","꽃과 열매"],
+["carrot","당근","D49463-1","아래로 갈수록 뾰족해지는 주황색 뿌리를 먹어.","꽃과 열매"],
+["pepper","고추","D18366-1","풋고추가 익으면 붉어져.","꽃과 열매"],
+["cucumber","오이","D68059-1","노란 꽃 아래에 길쭉한 초록 열매가 자라.","꽃과 열매"],
+["tomato","토마토","D89390-1","둥근 열매가 익으면서 초록에서 빨강으로 바뀌어.","꽃과 열매"],
+["onion","양파","D67246-1","가로로 자르면 겹겹이 포개진 둥근 테가 보여.","꽃과 열매"],
+["apple","사과","D66371-1","둥글고 새콤달콤한 열매야.","꽃과 열매"],
+["grapes","포도","D62808-1","작은 알들이 모여 한 송이를 이뤄.","꽃과 열매"],
+["melon","수박","D29555-1","초록 바탕에 짙은 줄이 있고 속은 붉은 수박이야.","꽃과 열매"],
+["jujube","대추","D46839-1","작고 길둥근 열매가 익으면 껍질이 붉어져.","꽃과 열매"],
+["pine","소나무","D63525-1","잎을 솔잎, 열매처럼 생긴 부분을 솔방울이라고 해.","나무와 작은 생물"],
+["ivy","담쟁이덩굴","D44205-1","줄기에서 나온 작은 흡착판으로 벽에 달라붙어.","나무와 작은 생물"],
+["acorn","도토리","D46660-1","모자를 눌러쓴 듯한 열매야.","나무와 작은 생물"],
+["sesame","참깨","D78303-1","깍지가 벌어지면 작은 씨가 쏟아져.","나무와 작은 생물"],
+["ant","개미","D15737-1","더듬이가 팔꿈치처럼 꺾여 있어.","나무와 작은 생물"],
+["honeybee","꿀벌","D36588-1","꽃을 옮겨 다니면서 꽃가루도 옮겨 줘.","나무와 작은 생물"],
+["snail","달팽이","D44160-1","부드러운 몸을 껍데기 안으로 숨길 수 있어.","나무와 작은 생물"],
+["hopper","메뚜기","D55523-1","앞다리와 비교해 보면 뒷다리가 훨씬 굵고 길어.","나무와 작은 생물"],
+["mussel","홍합","D87571-1","검은 껍데기 안에 부드러운 살이 들어 있어.","물가의 생물"],
+["whelk","고둥","D23359-1","두 쪽으로 벌어지는 조개와 달리 껍데기가 통째로 말려 있어.","물가의 생물"],
+["seastar","불가사리","D60292-1","그림처럼 팔이 다섯인 종류도 있고 더 많은 종류도 있어.","물가의 생물"],
+["shrimp","새우","D63367-1","몸이 여러 마디로 나뉘고 긴 수염이 앞쪽으로 뻗어 있어.","물가의 생물"],
+["cutlass","갈치","D14812-1","몸이 납작하고 꼬리로 갈수록 가늘어져.","물가의 생물"],
+["humpback","고래","D23423-1","그림은 긴 가슴지느러미가 있는 혹등고래야.","물가의 생물"],
+["squid","오징어","D67456-1","흔히 다리 열 개라고 하는 것 중 유난히 긴 두 개가 촉수야.","물가의 생물"],
+["octopus","문어","D57091-1","팔 안쪽에 동그란 빨판이 줄지어 있어.","물가의 생물"],
+["waterbottle","물병","D56311-1","물을 채워 가지고 다니는 병이야.","병과 도구"],
+["glassbottle","유리병","D70464-1","빛이 통과해 안쪽이 비치는 병이야.","병과 도구"],
+["petbottle","페트병","D81968-1","생수나 음료를 담을 때 흔히 써.","병과 도구"],
+["flask","보온병","D59439-1","안과 밖 사이에 열이 잘 오가지 않도록 만들었어.","병과 도구"],
+["screw","나사","D17937-1","몸통을 빙빙 감으며 이어지는 나사산을 봐.","병과 도구"],
+["hammer","망치","D51285-1","그림 속 망치는 갈라진 뒤쪽으로 못도 뽑을 수 있어.","병과 도구"],
+["axe","도끼","D47778-1","나무를 쪼갤 때 넓은 날로 내리찍어.","병과 도구"],
+["forkhoe","쇠스랑","D63755-1","굽은 쇠 발을 땅에 찍어 흙을 일구는 데 써.","병과 도구"],
+["ladle","국자","D38604-1","둥글고 깊게 파인 부분에 국물이 담겨.","병과 도구"],
+["bamboo","소쿠리","D64040-1","촘촘히 엮은 틈새로 물이 빠져.","병과 도구"],
+["strawshoes","짚신","D77752-1","짚으로 신을 만드는 일을 ‘짚신을 삼다’라고 해.","병과 도구"],
+["inkstone","벼루","D58635-1","넓적한 돌 위에 놓인 검은 막대가 먹이야.","병과 도구"],
+["telescope","망원경","D15922-1","멀리 있는 별을 관찰할 때도 써.","병과 도구"],
+["microscope","현미경","D87161-1","관찰할 것을 얇은 유리판 위에 올려놓아.","병과 도구"],
+["readers","돋보기","D48607-1","여기서는 눈에 쓰는 안경을 가리켜.","병과 도구"],
+["magnet","자석","D73834-2","그림 속 말굽 모양 자석의 양 끝에 쇠못이 붙었어.","병과 도구"],
+["tiptoe","까치발","D38408-1","발뒤꿈치가 바닥에서 떨어져 있어.","움직임"],
+["squat","쪼그리다","D77988-2","무릎을 굽혀 몸을 낮춘 자세야.","움직임"],
+["behind","뒷짐","D50924-1","허리 뒤로 두 손을 모아 잡았어.","움직임"],
+["folded","팔짱","D82831-1","두 사람이 팔을 걸 때도 쓰는 말이야. 여기서는 혼자 두 팔을 포갰어.","움직임"],
+["lookback","돌아보다","D61385-1","몸은 앞을 향하고 얼굴만 뒤로 돌렸어.","움직임"],
+["covereyes","가리다","D28767-1","양손으로 눈앞을 막았어.","움직임"],
+["stretch","기지개","D38017-1","‘기지개를 켜다’라고 해.","움직임"],
+["lean","기대다","D32494-1","몸의 무게를 벽에 실었어.","움직임"],
+["hurdle","뛰어넘다","D15196-1","두 발이 땅에서 떨어져 통나무 위를 지나고 있어.","움직임"],
+["peek","내밀다","D85915-1","방 안에서 얼굴만 문밖으로 쏙 뺐어.","움직임"],
+["lookdown","내려다보다","D64372-1","시선이 발코니 아래로 향해 있어.","움직임"],
+["hug","끌어안다","D38031-1","두 팔로 상대를 감싸 품으로 당겼어.","움직임"],
+["aligned","나란히","D16302-1","신발 앞코가 한 줄에 맞춰져 있어.","자세와 방향"],
+["slant","비스듬히","D60660-1","오른쪽 책이 왼쪽 책을 향해 기울었어.","자세와 방향"],
+["across","가로","D91824-1","연필이 옆으로 길게 놓여 있어.","자세와 방향"],
+["upright","세로","D64377-1","연필이 위아래로 길게 놓여 있어.","자세와 방향"]]
+// art:end
+const artById=new Map()
+const atlas=$('#atlas')
+const variants={"warp":"weave","weft":"weave","collar":"jacket","ribbon":"jacket","sewing":"needle","boat":"ferry","loomwork":"loom","thimble":"sewingkit","baste":"sewingkit","beam":"frame","eaves":"frame","floor":"hall","jamb":"door","hearth":"stove","chimney":"stove","furrow":"field","ridge":"mountain","pass":"mountain","ebb":"coast"}
+const artPath=key=>'art/'+(variants[key]||key)+'.webp'
+for(const pic of plates)for(const id of pic[2].split(','))artById.set(id,pic)
+// Label, text point, pen stroke and arrowhead, ring. Positions refer to the full print.
+const marks={
+ frame:['기둥',88,109,'M73 114Q65 114 57 122l3 -8m-3 8 9 -1',[44,121,12,39]],
+ beam:['대들보',92,124,'M93 106V89l-5 7m5 -7 5 7',[91,76,54,11]],
+ eaves:['처마',34,128,'M30 111Q19 99 23 89l-7 6m7 -6 3 8',[25,70,22,13,28]],
+ rafters:['서까래',116,158,'M108 140Q94 130 91 106l-5 8m5 -8 6 7',[86,87,14,54,39]],
+ floor:['마루',93,85,'M99 94L103 112l-7 -6m7 6 3 -9',[100,121,36,9]],
+ hall:['대청',91,44,'M92 50Q99 59 101 73l-6 -7m6 7 4 -8',[101,103,37,28]],
+ porch:['툇마루',84,70,'M81 78Q76 86 78 98l-6 -6m6 6 4 -9',[90,111,79,10,-10]],
+ door:['문지방',89,125,'M89 132V151l-6 -8m6 8 6 -8',[90,164,78,10]],
+ jamb:['문설주',88,93,'M61 97L38 103l6 -7m-6 7 8 3',[26,85,12,75]],
+ stove:['아궁이',92,67,'M88 74Q61 91 45 122l-1 -10m1 10 8 -5',[31,148,21,19]],
+ hearth:['부뚜막',94,60,'M97 67Q91 88 68 104l5 -10m-5 10 10 -2M5 114V128H72V111',[67,118,9,13]],
+ chimney:['굴뚝',104,55,'M110 63Q131 68 140 84l-1 -10m1 10 -9 -4',[154,92,14,50]],
+ thimble:['골무',127,41,'M111 42L90 56l5 -9m-5 9 10 -1',[50,66,38,46]],
+ baste:['시침',148,34,'M142 40L133 54l-1 -9m1 9 9 -3',[135,66,39,8,9]],
+ seam:['솔기',43,63,'M42 72Q51 85 76 82l-9 -4m9 4 -7 6',[90,91,11,77]],
+ panel:['섶',49,46,'M49 55Q48 76 60 95l-1 -10m1 10 -9 -5',[66,121,13,36,14]],
+ field:['한 이랑',80,25,'M34 159v10H128v-10M34 156L65 39H108L128 156'],
+ furrow:['고랑',39,49,'M38 55Q41 73 58 86l-10 -1m10 1 -4 -9',[59,116,10,50,12]],
+ mountain:['기슭',129,78,'M128 85Q112 90 105 106l-2 -9m2 9 8 -5',[89,116,59,11,-3]],
+ ridge:['능선',89,77,'M88 62L78 41l8 4m-8 -4 -1 10M48 20Q79 47 100 44T148 20'],
+ pass:['고개',97,91,'M99 75L98 57l-5 7m5 -7 5 7',[97,43,19,10]],
+ valley:['골짜기',44,51,'M42 59L74 81l-4 -9m4 9 -9 1',[88,100,17,55,-5]],
+ coast:['밀물',113,72,'M157 93H36l14 -10m-14 10 14 10'],
+ ebb:['썰물',110,72,'M36 93H157l-14 -10m14 10 -14 10'],
+ loom:['북',214,37,'M219 43Q235 51 241 67l-9 -6m9 6 1 -10',[243,80,19,10]],
+ shuttle:['실꾸리',101,27,'M114 32Q137 40 151 64l-1 -11m1 11 -10 -5',[189,76,68,17,-10]],
+ warp:['이게 날줄',49,24,'M46 35Q46 88 46 144l-7 -11m7 11 7 -11M79 19Q91 14 105 15l-7 -5m7 5 -7 5',[119,90,12,87]],
+ weft:['이게 씨줄',304,171,'M252 163Q159 161 49 163l12 -7m-12 7 12 7',[180,126,174,12]],
+ needle:['바늘귀',68,29,'M86 36Q100 39 121 31l-8 8m8 -8 -11 -1',[134,25,12,11]],
+ ribbon:['고름',143,146,'M139 131Q129 100 96 88l10 -1m-10 1 6 8',[74,87,21,12,-10]],
+ collar:['동정',42,21,'M46 28Q52 42 72 55l-10 -1m10 1 -3 -10',[85,54,8,26,-32]],
+ platform:['장독대',91,170,'M52 162Q34 157 35 142l-5 8m5 -8 6 7',[88,119,82,23,-5]],
+ ferry:['나루',46,87,'M44 93Q41 103 48 111l-8 -3m8 3 1 -9',[47,135,40,17,13]],
+ boat:['나룻배',129,68,'M134 75Q148 82 141 97l-1 -9m1 9 8 -5',[128,117,47,18,9]],
+ inlet:['물꼬',49,38,'M51 44Q66 51 78 73l-1 -9m1 9 -9 -4',[88,94,18,19]],
+ mortar:['절구',51,39,'M45 47Q24 58 30 88l-7 -8m7 8 4 -10',[87,118,68,49]]
+}
+const wideArt=k=>['loom','warp','shuttle','weft','loomwork'].includes(k)
+function pen(key){
+ const [label,x,y,d,[cx,cy,rx,ry,a=0]=[]]=marks[key]
+ const ring=rx?'<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+rx+'" ry="'+ry+'" transform="rotate('+a+' '+cx+' '+cy+')"/>':''
+ const strokes=ring+'<path d="'+d+'"/>'
+ return '<svg class="pen" viewBox="0 0 '+(wideArt(key)?360:180)+' 180" aria-hidden="true"><g stroke-linecap="round" stroke-linejoin="round" fill="none"><g stroke="#fffaf0" stroke-width="5">'+strokes+'</g><g stroke="#d51631" stroke-width="2.8">'+strokes+'</g></g><text x="'+x+'" y="'+y+'" text-anchor="middle">'+label+'</text></svg>'
+}
+function photo(pic,small=false){
+ const img=el('img')
+ img.alt=pic[1]
+ if(small)img.loading='lazy'
+ img.src=artPath(pic[0])
+ return img
+}
+function printArt(pic,marked=true){
+ const box=el('span','','plate'+(wideArt(pic[0])?' wide':''))
+ const img=photo(pic)
+ img.onerror=()=>box.replaceChildren(el('span','그림을 열 수 없어. 연결을 확인해 줘.','artError'))
+ box.append(img)
+ if(marked&&marks[pic[0]])box.insertAdjacentHTML('beforeend',pen(pic[0]))
+ return box
+}
+function artButton(pic,small=false){
+ const b=action('',()=>openArt(pic),small?'picLink':'enlarge')
+ b.setAttribute('aria-label',pic[1]+' 그림 크게 보기')
+ b.append(small?photo(pic,true):printArt(pic))
+ return b
+}
+let artIndex=0,resumeAfterArt=false
+function openArt(pic){
+ if(!atlas.open){
+  resumeAfterArt=revealing&&!paused&&phase!=='menu'
+  if(resumeAfterArt)$('#pause').click()
+  atlas.showModal()
+ }
+ const grid=$('#artGrid')
+ grid.hidden=!!pic
+ $('#artDetail').hidden=!pic
+ $('#artList').hidden=!pic
+ if(!pic){
+  show('#artTitle','그림 사전')
+  if(!grid.children.length){
+   let group,tiles
+   for(const p of plates){
+    if(p[4]!==group){
+     group=p[4]
+     tiles=el('div','','tiles')
+     grid.append(el('h3',group),tiles)
+    }
+    const btn=action(p[1],()=>openArt(p))
+    btn.prepend(photo(p,true))
+    btn.dataset.plate=p[0]
+    tiles.append(btn)
+   }
+  }
+  grid.querySelectorAll('button')[artIndex].focus()
+ }else{
+  artIndex=plates.indexOf(pic)
+  show('#artTitle',pic[1])
+  show('#artText',pic[3])
+  $('#artPrint').replaceChildren(printArt(pic))
+  $('#ink').hidden=!marks[pic[0]]
+  $('#ink').setAttribute('aria-pressed','true')
+  atlas.scrollTop=0
+ }
+}
+$('#atlasOpen').onclick=$('#artList').onclick=()=>openArt()
+$('#artPrev').onclick=()=>openArt(plates[(artIndex+plates.length-1)%plates.length])
+$('#artNext').onclick=()=>openArt(plates[(artIndex+1)%plates.length])
+$('#ink').onclick=()=>{
+ const mark=$('#artPrint .pen')
+ if(!mark)return
+ mark.toggleAttribute('hidden')
+ $('#ink').setAttribute('aria-pressed',String(!mark.hasAttribute('hidden')))
+}
+function closeArt(){
+ atlas.close()
+ if(resumeAfterArt&&revealing&&paused)$('#pause').click()
+ if(phase!=='menu'&&!revealing&&!$('form').hidden)input.focus()
+ resumeAfterArt=false
+}
+$('#artClose').onclick=closeArt
+atlas.oncancel=e=>{e.preventDefault();closeArt()}
+atlas.onkeydown=e=>{
+ if(e.key==='ArrowRight'&&!$('#artDetail').hidden)$('#artNext').click()
+ if(e.key==='ArrowLeft'&&!$('#artDetail').hidden)$('#artPrev').click()
+}
+const requestedArt=plates.find(p=>p[0]===new URLSearchParams(location.search).get('art'))
+if(!sample&&requestedArt)openArt(requestedArt)
+if(sample){$('main').hidden=false;render()}
+else openLibrary()
+</script>
+</body>
+</html>
