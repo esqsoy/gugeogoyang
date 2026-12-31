@@ -101,7 +101,36 @@ body{background-color:#1d0c2e}
 #library{position:relative;margin:auto;width:min(100%,600px);padding:18px 12px 42px}
 #library header,.actions,#controls,.bookline{display:flex;align-items:center;gap:8px}
 #library header{padding:4px 3px 14px;gap:14px}
-#library img{image-rendering:pixelated;width:56px}
+#homeCat{image-rendering:pixelated;width:56px}
+#atlasOpen{flex:none;margin-left:auto;min-height:38px;font-size:.88rem;color:var(--soft)}
+#illustration{display:flex;justify-content:center}
+.plate{display:block;position:relative;background:#fffaf0;overflow:hidden;border-radius:12px;isolation:isolate;max-width:100%;margin:auto}
+.plate img{display:block;width:100%;height:100%;object-fit:fill}
+button.enlarge{display:block;flex:none;max-width:100%;background:none;border:0;padding:0;cursor:zoom-in}
+.enlarge .plate{height:clamp(100px,21dvh,166px);width:auto;aspect-ratio:1}
+.enlarge .wide{width:min(100%,340px);height:auto;aspect-ratio:2}
+.enlarge:has(.wide){width:100%}
+.plate .pen{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;filter:drop-shadow(0 1px 1px white)}
+.pen text{font:900 18px "Apple SD Gothic Neo","Malgun Gothic",sans-serif;paint-order:stroke fill;stroke-width:5;stroke:#fffaf0;fill:#b51827}
+#atlas{color:var(--ink);background:#211133;border:1px solid #8754b0;border-radius:18px;width:min(96%,620px);max-height:94dvh;padding:14px;overscroll-behavior:contain}
+#atlas::backdrop{background:#0e051ecc}
+body:has(#atlas[open]){overflow:hidden}
+#atlas header,#artControls{display:flex;align-items:center;gap:8px}
+#atlas header{margin-bottom:12px}
+#artTitle{font-size:1.17rem;margin:0 auto 0 0;color:var(--gold)}
+#atlas header button{min-height:38px;font-size:.9rem;flex:none;padding:4px 9px}
+#artGrid h3{font-size:.93rem;color:var(--soft);margin:16px 0 6px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(82px,1fr));gap:7px}
+.tiles button{padding:0 0 4px;overflow:hidden;border-width:1px;font-size:.9rem}
+.tiles img{display:block;width:100%;aspect-ratio:1;object-fit:contain;background:#fffaf0;margin-bottom:3px}
+#artDetail .plate{width:min(100%,330px);aspect-ratio:1}
+#artDetail .wide{width:100%;aspect-ratio:2}
+#artText{font-size:1.04rem;text-align:center;margin:12px 0;text-wrap:balance}
+#artControls button{min-height:42px;font-size:.9rem;padding:5px}
+#ink[aria-pressed=true]{border-color:#ff98ad;color:#ffb7c5}
+.entry .picLink{display:block;min-height:0;margin:8px auto;padding:0;border:none}
+.picLink img{width:106px;display:block;border-radius:8px}
+@media(max-height:620px){.enlarge .plate{height:100px}.enlarge .wide{height:auto;width:min(100%,244px)}}
 #library h1{font-size:1.75rem;letter-spacing:-1px}
 #library p,#library small{color:var(--muted);font-size:.86rem}
 #library h2{font-size:.95rem;margin:22px 2px 8px;color:var(--soft)}
@@ -125,14 +154,15 @@ body{background-color:#1d0c2e}
 #save[aria-pressed=true]::after{content:"♥";position:absolute;bottom:9px;left:0;font-size:1.35rem;text-shadow:0 1px 3px #180824}
 #book{font-size:.85rem;font-weight:700;text-align:center;color:var(--soft)}
 #controls{justify-content:center}
-#illustration svg{display:block;margin:2px auto;width:min(100%,260px);height:106px}
+
+.artError{display:block;color:#482640;padding:12px}
 #scope{font-size:.84rem;color:var(--pink);text-align:center}
 #scope:empty,#illustration:empty{display:none}
 .slot.space{width:.38em}
 .slot.space::after{display:none}
 mark.long{font-size:.88em}
 #storageWarning{position:relative;text-align:center;color:var(--gold);font-size:.9rem}
-@media(max-height:540px){#illustration svg{height:76px}#explain{gap:2px}}
+@media(max-height:540px){#explain{gap:2px}}
 select{font:inherit;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 10px;min-width:0;flex:1;width:100%;font-size:16px}
 #shelf{display:flex;gap:8px;margin-bottom:10px}
 #shelf button{flex:none;min-height:43px;font-size:.88rem}
@@ -165,7 +195,7 @@ select{font:inherit;color:var(--ink);background:var(--panel2);border:1px solid v
 <div id="opening" class="panel" hidden><p id="loading" role="status">단어장을 펼치는 중이라고양!</p><a href="./">기본 과정으로</a></div>
 <p id="storageWarning" hidden>이 브라우저에서는 창을 닫으면 기록이 사라져.</p>
 <section id="library" hidden>
-<header><img id="homeCat" alt="" width="56"><div><h1>국어고양</h1><p id="totals"></p></div></header>
+<header><img id="homeCat" alt="" width="56"><div><h1>국어고양</h1><p id="totals"></p></div><button id="atlasOpen">그림 사전</button></header>
 <div id="shelf" hidden><select id="shelves" aria-label="단어장 선택"></select></div>
 <p id="info" hidden></p>
 <button class="primary" id="resume"></button>
@@ -180,6 +210,14 @@ select{font:inherit;color:var(--ink);background:var(--panel2);border:1px solid v
 <p>고양이를 눌러 저장해 둔 카드는 같은 단어장에서 다시 풀 수 있어. 기록은 이 브라우저에만 남아.</p></details>
 <div id="credit" hidden></div>
 </section>
+<dialog id="atlas" aria-labelledby="artTitle">
+<header><h2 id="artTitle">그림 사전</h2><button id="artList">목록</button><button id="artClose">닫기</button></header>
+<div id="artGrid"></div>
+<div id="artDetail" hidden>
+<div id="artPrint"></div><p id="artText"></p>
+<div id="artControls"><button id="artPrev">‹ 이전</button><button id="ink">빨간펜</button><button id="artNext">다음 ›</button></div>
+</div>
+</dialog>
 <main hidden>
 <div id="book" hidden></div>
 <article class="panel">
@@ -499,6 +537,8 @@ function results(limit=36){
   add.setAttribute('aria-pressed',String(on))
   title.append(el('b',item.head+(item.han?'　'+item.han:'')),add,action('연습',()=>start(unitFor(item.unit))))
   card.append(title,el('span',item.meaning),el('small',item.sentence),el('small',caption(unitFor(item.unit))+(item.scope==='일반'?'':' · '+item.scope+' 속 뜻')))
+  const pic=artById.get(item.id)
+  if(pic)card.append(artButton(pic,true))
   host.append(card)
  }
  if(limit<items.length)host.append(action('더 보기',()=>results(limit+36)))
@@ -643,93 +683,8 @@ function cat(face,line){
  show('#catSpeech',line)
 }
 function draw(item){
- const host=$('#illustration'),n=Number(item.id.slice(1))
- host.replaceChildren()
- if(![186,187,188,189,190,191,192,193,194,198,199,200,284,285,286,287,288,293,295,296,297,298,302,303,305,306,307,309,310,311,312,313,314,318,319,320].includes(n))return
- const color=(id,normal='#8c7ca8')=>id===n?'#ffda63':normal
- const path=(id,d,width,normal)=>'<path d="'+d+'" fill="none" stroke="'+color(id,normal)+'" stroke-linejoin="round" stroke-linecap="round" stroke-width="'+width+'"/>'
- const shape=(id,d,normal)=>'<path d="'+d+'" fill="'+color(id,normal)+'" stroke="#29183d" stroke-linejoin="round" stroke-width="2"/>'
- let s=''
- if(n===284||n===285){
-  s+=shape(0,'M38 9H228V114H38Z','#594269')
-  for(let x=58;x<=208;x+=15)s+=path(0,'M'+x+' 18V103',3,'#a98a81')
-  for(let y=25;y<104;y+=21)s+=path(0,'M49 '+y+'H217',4,'#a98a81')
-  s+=path(0,'M133 14V108',6)
-  s+=path(285,'M42 112V10M224 10V112',12,'#c49474')
-  s+=path(0,'M35 10H231',10,'#b28974')
-  s+=path(284,'M49 109H217',13,'#c49474')
- }else if(n>=286&&n<=288){
-  s+=shape(0,'M6 110H260V119H6Z','#685165')
-  s+=shape(287,'M18 58H99V109H18Z','#9e6764')
-  s+=shape(286,'M33 109V91C33 61 81 61 81 91V109Z','#322044')
-  s+=shape(0,'M28 45H88Q87 66 58 66Q29 66 28 45Z','#728b9e')
-  s+=path(0,'M26 45H90M42 39H74',5,'#aec3cf')
-  s+=path(0,'M103 77H218M106 89H220',7,'#b9866c')
-  s+=path(288,'M228 102V23M218 22H238',17,'#a78079')
-  s+=path(0,'M227 8Q232 3 247 6',4,'#bbaac8')
- }else if([293,295,296,297,298].includes(n)){
-  s+=shape(0,'M13 91L82 68L119 87L198 63L245 91L166 117L117 102L66 117Z','#a686b8')
-  s+=path(298,'M119 88L167 115',4,'#c4aacf')
-  for(let i=0;i<5;i++)s+=path(297,'M'+(40+16*i)+' '+(92-3*i)+'l9 -2',3,'#f7c3d0')
-  s+=shape(295,'M17 65L22 32Q36 18 49 32L54 65Z','#81b6b0')
-  for(let i=0;i<3;i++)s+=path(0,'M26 '+(39+8*i)+'h18',2,'#34646e')
-  s+=path(0,'M78 68L148 29',4,'#c5cfe6')
-  s+=path(296,'M148 29C147 22 164 13 166 20Q167 27 148 29Z',4,'#c5cfe6')
-  s+=path(293,'M157 23Q175 53 209 39',2,'#ce92ba')
-  s+=shape(293,'M190 39C184 8 238 2 243 35S197 72 190 39Z','#c580aa')
-  for(let i=0;i<3;i++)s+=path(0,'M'+(196+7*i)+' '+(24-3*i)+'q2 20 29 29',2,'#815579')
- }else if([302,303].includes(n)){
-  s+=shape(0,'M10 88L32 55H65L86 88H105L126 55H161L182 88H200L221 55H250L260 88V107H10Z','#93674f')
-  for(let x of [48,143,234])s+=path(0,'M'+x+' 55V32m0 13 -10 -8m10 6 10 -10',4,'#82c49e')
-  s+=path(302,'M105 87L126 54H161L182 87H200',5,'#d59574')
-  s+=path(303,'M182 87H200',5,'#99cbe5')
- }else if([305,306,307,309,310].includes(n)){
-  s+=path(305,'M17 83L34 32Q59 21 74 48Q50 33 33 38',6,'#ab9dba')
-  s+=path(306,'M72 81L94 37L107 48',6,'#b99c8b')
-  s+=shape(306,'M98 52L118 39L110 67Z','#aba1c4')
-  s+=path(307,'M134 84L148 16M174 84L162 16M142 43H168M138 62H171M139 59L126 46M171 59L184 46',5,'#be886c')
-  s+=shape(310,'M197 55Q218 67 248 55L243 87H201Z','#bca4a6')
-  s+=path(310,'M218 53L238 17',7,'#99808a')
-  s+=shape(309,'M44 98Q32 61 73 75L96 104Q73 118 44 98Z','#bd8e69')
-  s+=path(0,'M56 84L75 108M68 82L85 104',2,'#74516c')
- }else if(n>=311&&n<=314){
-  s+=shape(0,'M6 108L76 12L113 47L148 28L189 77L226 36L262 108Z','#5b6987')
-  s+=path(312,'M6 108L76 12L113 47L148 28L189 77L226 36L262 108',4,'#9dc3cd')
-  s+=path(311,'M6 108L31 74M239 70L262 108',7,'#77b99c')
-  s+=path(313,'M99 34L113 47L129 38',6,'#9dc3cd')
-  s+=path(314,'M170 55L189 77L209 55M189 77L164 112',6,'#789fbb')
- }else if(n>=318&&n<=320){
-  s+=shape(0,'M0 43H266V118H0Z','#6579a6')
-  s+=shape(318,'M0 43Q196 43 137 77Q114 88 145 118H0Z','#a99382')
-  s+=shape(0,'M0 43Q99 63 51 85L27 118H0Z','#7fad94')
-  s+=path(319,'M241 60H112M125 50L112 60L125 70',5,'#8fe3ed')
-  s+=path(320,'M100 97H238M226 87L238 97L226 107',5,'#8fe3ed')
- }else if([186,187,198,199].includes(n)){
-  s+=path(198,'M72 112V54M193 112V54',12,'#ac7875')
-  s+=path(187,'M58 57H207',12,'#d09c85')
-  s+=path(0,'M32 116H230',5)
-  s+=shape(0,'M6 51Q68 44 132 5Q193 44 260 51L249 57Q191 52 132 19Q59 55 17 57Z','#7291ac')
-  s+=path(186,'M132 19Q72 50 19 56M132 19Q192 51 246 56',5,'#658599')
-  s+=path(199,'M12 51Q40 49 63 42M202 42Q229 49 253 51',6,'#7291ac')
- }else if([188,189,190,200].includes(n)){
-  s+=shape(190,'M110 45H160L172 101L145 103L135 63L126 103L98 101Z','#779bc3')
-  s+=shape(188,'M100 102L124 103L123 116H83Q76 113 79 106Q91 112 100 102M146 103L170 102Q179 112 191 106Q194 113 187 116H147Z','#e4e3ef')
-  s+=shape(189,'M125 6L97 15L49 40L60 60L106 38L104 54H164L162 38L209 60L220 40L171 15L145 6L135 21Z','#ae8fbc')
-  s+=path(0,'M124 7L141 27L146 7M135 20L108 40',4,'#fff4e6')
-  s+=path(200,'M141 28Q166 15 158 29L141 28L144 56M141 28L153 49',5,'#c85681')
- }else{
-  s+=path(191,'M32 11H232M32 112H232M36 11V112M228 11V112',9,'#b88276')
-  for(let x=48;x<=218;x+=14)s+=path(193,'M'+x+' 15V107',3,'#9aa8cc')
-  for(let j=0;j<4;j++){
-   const y=99-9*j
-   s+=path(194,'M48 '+y+'H216',4,'#d98aab')
-   for(let x=48+14*(j%2);x<=218;x+=28)s+=path(193,'M'+x+' '+(y-3)+'v6',3,'#9aa8cc')
-  }
-  s+=path(194,'M48 72Q27 44 102 45',3,'#d98aab')
-  s+=shape(192,'M72 45Q131 11 194 45Q131 79 72 45Z','#87b6aa')
-  s+=path(194,'M110 45H156',10,'#d98aab')
- }
- host.innerHTML='<svg viewBox="0 0 266 123" role="img" aria-label="'+item.word+' 부분을 노랗게 표시한 그림">'+s+'</svg>'
+ const pic=artById.get(item.id)
+ $('#illustration').replaceChildren(...(pic?[artButton(pic)]:[]))
 }
 function explain(item){
  show('#scope',item.scope&&item.scope!=='일반'?item.scope+' 속 뜻':'')
@@ -938,21 +893,253 @@ $('form').onsubmit=e=>{
 }
 $('#sentence').onclick=()=>{if(!revealing&&!$('form').hidden)input.focus()}
 document.addEventListener('click',e=>{
- if(!paused&&!e.target.closest('button')&&revealing&&performance.now()-revealAt>=280)advance()
+ if(!atlas.open&&!paused&&!e.target.closest('button,dialog')&&revealing&&performance.now()-revealAt>=280)advance()
 })
 document.addEventListener('keydown',e=>{
- if(!revealing||paused||e.isComposing||e.repeat||e.target.closest('button'))return
+ if(atlas.open||!revealing||paused||e.isComposing||e.repeat||e.target.closest('button'))return
  if(e.key==='Enter'||e.key===' '){
   e.preventDefault()
   if(performance.now()-revealAt>=280)advance()
  }
 })
 document.addEventListener('keydown',e=>{
- if(e.repeat||e.isComposing||e.altKey||e.ctrlKey||e.metaKey||phase!=='ask'||$('main').hidden)return
+ if(atlas.open||e.repeat||e.isComposing||e.altKey||e.ctrlKey||e.metaKey||phase!=='ask'||$('main').hidden)return
  if(e.key==='ArrowRight'||(e.key==='ArrowLeft'&&!$('#again').hidden)){
   e.preventDefault();decide(e.key==='ArrowRight')
  }
 })
+// art:start
+const plates=[["loom","베틀","S00191,D58545-1","나무틀에 날줄을 팽팽하게 걸고 북을 옆으로 보내 천을 짜.","베 짜기"],
+["shuttle","북","S00192","빨간 실꾸리를 품은 나무 도구야. 날줄 사이를 오갈 때마다 씨줄이 풀려 나와.","베 짜기"],
+["warp","날줄","S00193","베틀에 미리 걸어 둔 실이야. 이 그림에선 위아래로 길게 뻗은 파란 실이 날줄이야.","베 짜기"],
+["weft","씨줄","S00194","북에서 풀려 나와 날줄 사이를 가로지르는 빨간 실이 씨줄이야.","베 짜기"],
+["loomwork","길쌈","S00291","실을 잣고 그 실로 베를 짜는 일이야. 그림은 베를 짜는 모습이야.","베 짜기"],
+["wheel","물레","S00292","바퀴를 돌리며 솜이나 털에서 실을 뽑아.","베 짜기"],
+["yarn","실꾸리","S00293","실을 둥글게 감아 놓은 뭉치야.","베 짜기"],
+["fabric","옷감","S00294,D68483-1","옷을 지을 때 쓰는 천이야.","베 짜기"],
+["needle","바늘귀","S00296","바늘 끝에 실을 꿰는 작은 구멍이야.","베 짜기"],
+["sewing","바느질","D56394-1,D56377-1","바늘에 실을 꿰어 옷을 짓거나 꿰매는 일이야.","베 짜기"],
+["thimble","골무","S00295,D18317-1","바늘을 밀 때 손끝에 끼워 손가락을 보호해.","베 짜기"],
+["baste","시침","S00297","천이 밀리지 않도록 듬성듬성 임시로 꿰매 둬.","베 짜기"],
+["seam","솔기","S00298","천 두 조각을 꿰매서 이은 자리야.","베 짜기"],
+["scissors","가위","D63801-1","두 날을 벌렸다 오므려 천이나 종이를 잘라.","베 짜기"],
+["dress","한복","D48061-1","그림은 치마와 저고리를 갖춰 입는 한복이야.","한복과 살림"],
+["jacket","저고리","S00189,D25000-1","한복에서 윗몸에 입는 옷이야.","한복과 살림"],
+["ribbon","고름","S00200,D19944-1","저고리 앞을 여밀 때 매는 두 가닥의 끈이야.","한복과 살림"],
+["collar","동정","S00299","깃에 좁게 덧댄 흰 천이야.","한복과 살림"],
+["panel","섶","S00300","저고리 앞을 겹쳐 여미도록 덧붙인 천이야.","한복과 살림"],
+["trousers","고의","S00190","남자가 입는 한복 바지야.","한복과 살림"],
+["socks","버선","S00188,D58311-1","발 모양에 맞춰 천으로 지어 신어. 코가 위로 살짝 들려 있어.","한복과 살림"],
+["hat","밀짚모자","D56654-1","짚을 엮어 만든 모자야. 챙이 넓어서 햇볕을 가려 줘.","한복과 살림"],
+["hanok","한옥","D85586-1","우리나라 전통 방식으로 지은 집이야. 그림은 기와를 얹은 한옥이야.","한복과 살림"],
+["cottage","초가집","D79193-1,D79195-1","짚이나 갈대 등으로 지붕을 덮은 집이야.","한복과 살림"],
+["frame","기둥","S00198,D32498-1","세로로 곧게 세워 지붕을 받쳐.","한옥의 구조"],
+["beam","대들보","S00187,D48446-1","두 기둥 위에 가로로 걸친 굵은 나무야.","한옥의 구조"],
+["rafters","서까래","S00186","지붕 경사를 따라 비스듬히 걸쳐 놓은 나무야.","한옥의 구조"],
+["eaves","처마","S00199,D78721-1","비를 피할 수 있게 지붕이 벽 밖까지 뻗어 나온 부분이야.","한옥의 구조"],
+["floor","마루","S00281,D51551-2","땅에서 조금 띄워 나무판을 깐 바닥이야.","한옥의 구조"],
+["hall","대청","S00282,D601873-1","방과 방 사이에 낸 넓은 마루야. 대청마루라고도 해.","한옥의 구조"],
+["porch","툇마루","S00283,D82913-1","방 바깥에 좁고 길게 덧댄 마루야.","한옥의 구조"],
+["door","문지방","S00284","문 아래에 가로로 놓인 턱이야.","한옥의 구조"],
+["jamb","문설주","S00285","문 양쪽에 세로로 세운 기둥이야.","한옥의 구조"],
+["stove","아궁이","S00286","장작을 넣어 불을 때는 구멍이야.","한옥의 구조"],
+["hearth","부뚜막","S00287","아궁이 위에 솥을 걸 수 있도록 쌓은 자리야.","한옥의 구조"],
+["chimney","굴뚝","S00288","아궁이에서 난 연기가 방 밑을 지나 밖으로 빠져나가는 통로야.","한옥의 구조"],
+["gate","사립문","S00290","나뭇가지를 엮어 만든 문이야.","마당과 살림"],
+["platform","장독대","S00289,D73385-1","장독을 올려놓으려고 마당보다 조금 높게 만든 자리야.","마당과 살림"],
+["jar","항아리","D85902-1","위아래는 좁고 가운데가 불룩한 그릇이야.","마당과 살림"],
+["pot","가마솥","D15374-1","밥을 짓거나 음식을 끓이는 크고 깊은 솥이야.","마당과 살림"],
+["mill","맷돌","D55115-1","두 돌 사이에 곡식을 넣고 위짝을 돌려 갈아.","마당과 살림"],
+["mortar","절구","S00310,D83400-1","움푹 팬 통이 절구야. 그 안에 든 공이로 곡식을 찧어.","마당과 살림"],
+["bowl","사발","D61243-1","위가 넓고 밑에 굽이 있는 사기그릇이야.","마당과 살림"],
+["paddle","주걱","D75840-1","넓고 납작한 부분으로 밥을 퍼.","마당과 살림"],
+["paddy","논","S00301","물을 대어 벼를 기르는 땅이야.","들일과 물가"],
+["field","이랑","S00302,D72093-2","흙을 올린 두둑과 그 옆에 파인 고랑을 한 쌍으로 세어.","들일과 물가"],
+["furrow","고랑","S00303,D23414-1","흙을 돋운 두둑 사이로 물이 흐르는 낮은 곳이야.","들일과 물가"],
+["inlet","물꼬","S00317","논에 물이 드나들도록 논둑에 낸 작은 통로야.","들일과 물가"],
+["planting","모내기","S00304,D55762-1","어린 벼를 논으로 옮겨 심는 일이야.","들일과 물가"],
+["threshing","타작","S00308,D79788-1","거둔 곡식에서 낟알을 떨어내는 일이야.","들일과 물가"],
+["sickle","낫","S00305","굽은 날 안쪽으로 풀이나 곡식을 베어.","들일과 물가"],
+["hoe","호미","S00306","짧은 자루를 쥐고 쇠 날로 흙을 파거나 잡초를 캐.","들일과 물가"],
+["carrier","지게","S00307,D91671-1","나무틀 위에 짐을 얹고 두 끈을 어깨에 메.","들일과 물가"],
+["basket","키","S00309","곡식을 담고 위아래로 흔들어 가벼운 쭉정이를 날려 보내.","들일과 물가"],
+["mountain","기슭","S00311","산의 비탈이 끝나는 아래쪽이야.","산과 물"],
+["ridge","능선","S00312,D41334-1","산등성이를 따라 봉우리와 봉우리를 잇는 선이야.","산과 물"],
+["pass","고개","S00313","산을 넘어 다른 쪽으로 가는 길목이야.","산과 물"],
+["valley","골짜기","S00314,D62182-1","산과 산 사이가 깊게 들어간 곳이야.","산과 물"],
+["coast","밀물","S00319","바닷물이 육지 쪽으로 밀려와. 모래밭이 점점 좁아져.","산과 물"],
+["ebb","썰물","S00320,D66624-1","바닷물이 바다 쪽으로 빠져나가. 모래밭이 점점 넓어져.","산과 물"],
+["rapids","여울","S00315","물이 얕고 물살이 빠른 곳이야. 물이 돌에 부딪혀 하얗게 부서져.","산과 물"],
+["ferry","나루","S00316,D39420-1","강을 건너는 배가 오가는 곳이야.","산과 물"],
+["boat","나룻배","D39423-1","나루와 나루 사이를 오가는 작은 배야.","산과 물"],
+["sail","돛단배","D48171-1","넓게 펼친 돛으로 바람을 받아 움직여.","산과 물"],
+["mudflat","갯벌","S00318,D21069-1","바닷물이 빠지면 드러나는 넓은 진흙 벌판이야.","산과 물"],
+["sparrow","참새","D24849-1","갈색 머리에 흰 뺨과 검은 점이 보여.","새와 짐승"],
+["magpie","까치","D32550-1","검은 머리와 흰 어깨, 긴 꼬리가 눈에 띄어.","새와 짐승"],
+["pigeon","비둘기","D15798-1","공원에서 자주 보는 비둘기야. 목깃이 초록과 보라로 빛나.","새와 짐승"],
+["egret","백로","D58628-1","몸이 희고 부리와 목, 다리가 길어.","새와 짐승"],
+["duck","오리","D68111-1","넓적한 부리로 먹이를 찾고 물갈퀴로 헤엄쳐. 그림은 청둥오리 수컷이야.","새와 짐승"],
+["rooster","수탉","D64924-1","수컷인 닭이야. 붉은 볏과 길게 휜 꼬리깃을 봐.","새와 짐승"],
+["chipmunk","다람쥐","D41447-1","등에는 검은 줄무늬, 뒤에는 털이 풍성한 꼬리가 있어.","새와 짐승"],
+["hedgehog","고슴도치","D18012-1","등을 덮은 뾰족한 가시로 몸을 지켜.","새와 짐승"],
+["deer","사슴","D15664-1","다리가 긴 짐승이야. 그림은 뿔이 난 수사슴이야.","새와 짐승"],
+["otter","수달","D64551-1","긴 꼬리와 물갈퀴가 달린 짧은 다리로 헤엄쳐.","새와 짐승"],
+["tiger","호랑이","D74128-1","누런 갈색 털에 검은 줄무늬가 있어.","새와 짐승"],
+["rabbit","토끼","D89388-1","긴 귀가 있고 힘센 뒷다리로 뛰어.","새와 짐승"],
+["dandelion","민들레","D56342-1","노란 꽃이 지고 나면 흰 솜털이 달린 씨가 바람에 날려.","꽃과 열매"],
+["sunflower","해바라기","D85358-1","넓고 둥근 가운데를 노란 꽃잎이 둘러싸.","꽃과 열매"],
+["hibiscus","무궁화","D15318-1","그림 속 무궁화는 꽃잎이 다섯 장이고 안쪽이 붉어.","꽃과 열매"],
+["lotus","연꽃","D67482-1","연못에서 둥근 잎 사이로 꽃이 올라와.","꽃과 열매"],
+["lily","백합","D58603-1","나팔처럼 벌어진 커다란 흰 꽃을 봐.","꽃과 열매"],
+["mum","국화","D35522-1","가느다란 꽃잎이 여러 겹으로 겹쳐 있어.","꽃과 열매"],
+["tulip","튤립","D82417-1","봄에 잔처럼 오목한 꽃이 피어.","꽃과 열매"],
+["pumpkin","호박","D86627-2","넓은 잎과 노란 꽃이 달린 덩굴에 열매가 맺혀.","꽃과 열매"],
+["barley","보리","D14507-1","길게 뻗은 까끄라기 아래로 낟알이 달려.","꽃과 열매"],
+["sweetpotato","고구마","D28058-1","땅속에서 뿌리가 굵어져. 그림 속 고구마는 껍질이 붉고 속이 노래.","꽃과 열매"],
+["potato","감자","D85863-1","땅속에서 줄기가 굵어진 거야. 움푹 팬 눈에서 싹이 나.","꽃과 열매"],
+["carrot","당근","D49463-1","아래로 갈수록 뾰족해지는 주황색 뿌리를 먹어.","꽃과 열매"],
+["pepper","고추","D18366-1","풋고추가 익으면 붉어져.","꽃과 열매"],
+["cucumber","오이","D68059-1","노란 꽃 아래에 길쭉한 초록 열매가 자라.","꽃과 열매"],
+["tomato","토마토","D89390-1","둥근 열매가 익으면서 초록에서 빨강으로 바뀌어.","꽃과 열매"],
+["onion","양파","D67246-1","가로로 자르면 겹겹이 포개진 둥근 테가 보여.","꽃과 열매"],
+["apple","사과","D66371-1","둥글고 새콤달콤한 열매야.","꽃과 열매"],
+["grapes","포도","D62808-1","작은 알들이 모여 한 송이를 이뤄.","꽃과 열매"],
+["melon","수박","D29555-1","초록 바탕에 짙은 줄이 있고 속은 붉은 수박이야.","꽃과 열매"],
+["jujube","대추","D46839-1","작고 길둥근 열매가 익으면 껍질이 붉어져.","꽃과 열매"]]
+// art:end
+const artById=new Map()
+const atlas=$('#atlas')
+const variants={"warp":"weave","weft":"weave","collar":"jacket","ribbon":"jacket","sewing":"needle","boat":"ferry","loomwork":"loom","thimble":"sewingkit","baste":"sewingkit","beam":"frame","eaves":"frame","floor":"hall","jamb":"door","hearth":"stove","chimney":"stove","furrow":"field","ridge":"mountain","pass":"mountain","ebb":"coast"}
+const artPath=key=>'art/'+(variants[key]||key)+'.webp'
+for(const pic of plates)for(const id of pic[2].split(','))artById.set(id,pic)
+// Label, text point, pen stroke and arrowhead, ring. Positions refer to the full print.
+const marks={
+ frame:['기둥',88,109,'M73 114Q65 114 57 122l3 -8m-3 8 9 -1',[44,121,12,39]],
+ beam:['대들보',92,124,'M93 106V89l-5 7m5 -7 5 7',[91,76,54,11]],
+ eaves:['처마',34,128,'M30 111Q19 99 23 89l-7 6m7 -6 3 8',[25,70,22,13,28]],
+ rafters:['서까래',116,158,'M108 140Q94 130 91 106l-5 8m5 -8 6 7',[86,87,14,54,39]],
+ floor:['마루',93,85,'M99 94L103 112l-7 -6m7 6 3 -9',[100,121,36,9]],
+ hall:['대청',91,44,'M92 50Q99 59 101 73l-6 -7m6 7 4 -8',[101,103,37,28]],
+ porch:['툇마루',84,70,'M81 78Q76 86 78 98l-6 -6m6 6 4 -9',[90,111,79,10,-10]],
+ door:['문지방',89,125,'M89 132V151l-6 -8m6 8 6 -8',[90,164,78,10]],
+ jamb:['문설주',88,93,'M61 97L38 103l6 -7m-6 7 8 3',[26,85,12,75]],
+ stove:['아궁이',92,67,'M88 74Q61 91 45 122l-1 -10m1 10 8 -5',[31,148,21,19]],
+ hearth:['부뚜막',94,60,'M97 67Q91 88 68 104l5 -10m-5 10 10 -2M5 114V128H72V111',[67,118,9,13]],
+ chimney:['굴뚝',104,55,'M110 63Q131 68 140 84l-1 -10m1 10 -9 -4',[154,92,14,50]],
+ thimble:['골무',127,41,'M111 42L90 56l5 -9m-5 9 10 -1',[50,66,38,46]],
+ baste:['시침',148,34,'M142 40L133 54l-1 -9m1 9 9 -3',[135,66,39,8,9]],
+ seam:['솔기',43,63,'M42 72Q51 85 76 82l-9 -4m9 4 -7 6',[90,91,11,77]],
+ panel:['섶',49,46,'M49 55Q48 76 60 95l-1 -10m1 10 -9 -5',[66,121,13,36,14]],
+ field:['한 이랑',80,25,'M34 159v10H128v-10M34 156L65 39H108L128 156'],
+ furrow:['고랑',39,49,'M38 55Q41 73 58 86l-10 -1m10 1 -4 -9',[59,116,10,50,12]],
+ mountain:['기슭',129,78,'M128 85Q112 90 105 106l-2 -9m2 9 8 -5',[89,116,59,11,-3]],
+ ridge:['능선',89,77,'M88 62L78 41l8 4m-8 -4 -1 10M48 20Q79 47 100 44T148 20'],
+ pass:['고개',97,91,'M99 75L98 57l-5 7m5 -7 5 7',[97,43,19,10]],
+ valley:['골짜기',44,51,'M42 59L74 81l-4 -9m4 9 -9 1',[88,100,17,55,-5]],
+ coast:['밀물',113,72,'M157 93H36l14 -10m-14 10 14 10'],
+ ebb:['썰물',110,72,'M36 93H157l-14 -10m14 10 -14 10'],
+ loom:['북',214,37,'M219 43Q235 51 241 67l-9 -6m9 6 1 -10',[243,80,19,10]],
+ shuttle:['실꾸리',101,27,'M114 32Q137 40 151 64l-1 -11m1 11 -10 -5',[189,76,68,17,-10]],
+ warp:['이게 날줄',49,24,'M46 35Q46 88 46 144l-7 -11m7 11 7 -11M79 19Q91 14 105 15l-7 -5m7 5 -7 5',[119,90,12,87]],
+ weft:['이게 씨줄',304,171,'M252 163Q159 161 49 163l12 -7m-12 7 12 7',[180,126,174,12]],
+ needle:['바늘귀',68,29,'M86 36Q100 39 121 31l-8 8m8 -8 -11 -1',[134,25,12,11]],
+ ribbon:['고름',143,146,'M139 131Q129 100 96 88l10 -1m-10 1 6 8',[74,87,21,12,-10]],
+ collar:['동정',42,21,'M46 28Q52 42 72 55l-10 -1m10 1 -3 -10',[85,54,8,26,-32]],
+ platform:['장독대',91,170,'M52 162Q34 157 35 142l-5 8m5 -8 6 7',[88,119,82,23,-5]],
+ ferry:['나루',46,87,'M44 93Q41 103 48 111l-8 -3m8 3 1 -9',[47,135,40,17,13]],
+ boat:['나룻배',129,68,'M134 75Q148 82 141 97l-1 -9m1 9 8 -5',[128,117,47,18,9]],
+ inlet:['물꼬',49,38,'M51 44Q66 51 78 73l-1 -9m1 9 -9 -4',[88,94,18,19]],
+ mortar:['절구',51,39,'M45 47Q24 58 30 88l-7 -8m7 8 4 -10',[87,118,68,49]]
+}
+const wideArt=k=>['loom','warp','shuttle','weft','loomwork'].includes(k)
+function pen(key){
+ const [label,x,y,d,[cx,cy,rx,ry,a=0]=[]]=marks[key]
+ const ring=rx?'<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+rx+'" ry="'+ry+'" transform="rotate('+a+' '+cx+' '+cy+')"/>':''
+ const strokes=ring+'<path d="'+d+'"/>'
+ return '<svg class="pen" viewBox="0 0 '+(wideArt(key)?360:180)+' 180" aria-hidden="true"><g stroke-linecap="round" stroke-linejoin="round" fill="none"><g stroke="#fffaf0" stroke-width="5">'+strokes+'</g><g stroke="#d51631" stroke-width="2.8">'+strokes+'</g></g><text x="'+x+'" y="'+y+'" text-anchor="middle">'+label+'</text></svg>'
+}
+function photo(pic,small=false){
+ const img=el('img')
+ img.alt=pic[1]
+ if(small)img.loading='lazy'
+ img.src=artPath(pic[0])
+ return img
+}
+function printArt(pic,marked=true){
+ const box=el('span','','plate'+(wideArt(pic[0])?' wide':''))
+ const img=photo(pic)
+ img.onerror=()=>box.replaceChildren(el('span','그림을 열 수 없어. 연결을 확인해 줘.','artError'))
+ box.append(img)
+ if(marked&&marks[pic[0]])box.insertAdjacentHTML('beforeend',pen(pic[0]))
+ return box
+}
+function artButton(pic,small=false){
+ const b=action('',()=>openArt(pic),small?'picLink':'enlarge')
+ b.setAttribute('aria-label',pic[1]+' 그림 크게 보기')
+ b.append(small?photo(pic,true):printArt(pic))
+ return b
+}
+let artIndex=0,resumeAfterArt=false
+function openArt(pic){
+ if(!atlas.open){
+  resumeAfterArt=revealing&&!paused&&phase!=='menu'
+  if(resumeAfterArt)$('#pause').click()
+  atlas.showModal()
+ }
+ const grid=$('#artGrid')
+ grid.hidden=!!pic
+ $('#artDetail').hidden=!pic
+ $('#artList').hidden=!pic
+ if(!pic){
+  show('#artTitle','그림 사전')
+  if(!grid.children.length){
+   let group,tiles
+   for(const p of plates){
+    if(p[4]!==group){
+     group=p[4]
+     tiles=el('div','','tiles')
+     grid.append(el('h3',group),tiles)
+    }
+    const btn=action(p[1],()=>openArt(p))
+    btn.prepend(photo(p,true))
+    btn.dataset.plate=p[0]
+    tiles.append(btn)
+   }
+  }
+  grid.querySelectorAll('button')[artIndex].focus()
+ }else{
+  artIndex=plates.indexOf(pic)
+  show('#artTitle',pic[1])
+  show('#artText',pic[3])
+  $('#artPrint').replaceChildren(printArt(pic))
+  $('#ink').hidden=!marks[pic[0]]
+  $('#ink').setAttribute('aria-pressed','true')
+  atlas.scrollTop=0
+ }
+}
+$('#atlasOpen').onclick=$('#artList').onclick=()=>openArt()
+$('#artPrev').onclick=()=>openArt(plates[(artIndex+plates.length-1)%plates.length])
+$('#artNext').onclick=()=>openArt(plates[(artIndex+1)%plates.length])
+$('#ink').onclick=()=>{
+ const mark=$('#artPrint .pen')
+ if(!mark)return
+ mark.toggleAttribute('hidden')
+ $('#ink').setAttribute('aria-pressed',String(!mark.hasAttribute('hidden')))
+}
+function closeArt(){
+ atlas.close()
+ if(resumeAfterArt&&revealing&&paused)$('#pause').click()
+ if(phase!=='menu'&&!revealing&&!$('form').hidden)input.focus()
+ resumeAfterArt=false
+}
+$('#artClose').onclick=closeArt
+atlas.oncancel=e=>{e.preventDefault();closeArt()}
+atlas.onkeydown=e=>{
+ if(e.key==='ArrowRight'&&!$('#artDetail').hidden)$('#artNext').click()
+ if(e.key==='ArrowLeft'&&!$('#artDetail').hidden)$('#artPrev').click()
+}
+const requestedArt=plates.find(p=>p[0]===new URLSearchParams(location.search).get('art'))
+if(!sample&&requestedArt)openArt(requestedArt)
 if(sample){$('main').hidden=false;render()}
 else openLibrary()
 </script>
